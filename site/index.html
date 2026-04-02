@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Vibe Coding Gap — Cursor Meetup Hamburg</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { overflow: hidden; height: 100vh; background: #0a0a0a; color: #f5f5f5; font-family: 'Inter', sans-serif; }
+
+    .grid-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(34,211,238,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34,211,238,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .slide {
+      position: absolute; inset: 0; width: 100vw; height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 4rem; opacity: 0; transform: translateY(40px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      pointer-events: none; z-index: 1;
+    }
+    .slide.active { opacity: 1; transform: translateY(0); pointer-events: auto; z-index: 2; }
+    .slide.exit-up { opacity: 0; transform: translateY(-40px); }
+
+    .diagram-box {
+      border: 1px solid rgba(34,211,238,0.25);
+      background: #141414; border-radius: 12px; padding: 1.5rem 2rem;
+    }
+
+    .glow { text-shadow: 0 0 40px rgba(34,211,238,0.35), 0 0 80px rgba(34,211,238,0.15); }
+    .glow-green { text-shadow: 0 0 40px rgba(74,222,128,0.35), 0 0 80px rgba(74,222,128,0.15); }
+    .glow-red { text-shadow: 0 0 40px rgba(248,113,113,0.4), 0 0 80px rgba(248,113,113,0.15); }
+
+    .code-text { font-family: 'JetBrains Mono', monospace; }
+
+    .progress-dots { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; gap: 0.75rem; }
+    .progress-dots .dot {
+      width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.15);
+      cursor: pointer; transition: all 0.3s ease;
+    }
+    .progress-dots .dot.active { background: #22d3ee; box-shadow: 0 0 12px rgba(34,211,238,0.5); }
+
+    .kbd-hint {
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 100;
+      font-size: 0.7rem; color: rgba(255,255,255,0.2);
+    }
+    .kbd-hint kbd {
+      display: inline-block; padding: 2px 6px; border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
+    }
+
+    .label {
+      font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: #22d3ee; font-weight: 600; margin-bottom: 1rem;
+    }
+
+    .step-line { height: 2px; flex: 1; background: linear-gradient(90deg, rgba(34,211,238,0.4), rgba(74,222,128,0.4)); }
+
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+    .cursor-blink::after { content: '█'; animation: blink 1s step-end infinite; color: #22d3ee; }
+
+    .terminal-box {
+      background: #0f0f0f; border: 1px solid rgba(34,211,238,0.2);
+      border-radius: 12px; padding: 2rem; width: 100%; max-width: 700px;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
+    }
+
+    .terminal-header { display: flex; gap: 6px; margin-bottom: 1rem; }
+    .terminal-header span { width: 12px; height: 12px; border-radius: 50%; }
+  </style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+
+  <!-- Slide 1: Intro -->
+  <section class="slide active" data-slide="0">
+    <p class="label tracking-widest">CURSOR MEETUP HAMBURG &mdash; APR 2026</p>
+    <h1 class="text-6xl md:text-7xl font-black glow text-cyan-300 mb-6 text-center leading-tight">The Vibe Coding Gap</h1>
+    <p class="text-xl md:text-2xl font-light text-white/60 max-w-2xl text-center mb-12">You shipped it in a weekend.<br/>Nobody knows it exists.</p>
+    <div class="flex flex-col items-center gap-1 text-sm text-white/30">
+      <span class="font-semibold text-white/50">Dzmitry Hramadkin</span>
+      <span class="code-text text-cyan-400/60">@gromdimon</span>
+    </div>
+  </section>
+
+  <!-- Slide 2: Problem -->
+  <section class="slide" data-slide="1">
+    <p class="label">THE PROBLEM</p>
+    <h2 class="text-4xl md:text-5xl font-bold text-center mb-12 max-w-3xl leading-tight">Vibe coding is amazing.<br/><span class="text-white/50">Distribution is broken.</span></h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-4xl">
+      <div class="diagram-box text-center">
+        <p class="text-sm text-white/40 uppercase tracking-wider mb-3">Build</p>
+        <p class="text-3xl font-bold text-green-400 glow-green mb-2">Easy</p>
+        <p class="text-xs text-white/30">Cursor + Claude = instant prototype</p>
+      </div>
+      <div class="diagram-box text-center">
+        <p class="text-sm text-white/40 uppercase tracking-wider mb-3">Ship</p>
+        <p class="text-3xl font-bold text-green-400 glow-green mb-2">Easy</p>
+        <p class="text-xs text-white/30">Vercel / Railway / one click</p>
+      </div>
+      <div class="diagram-box text-center border-red-500/30">
+        <p class="text-sm text-white/40 uppercase tracking-wider mb-3">Distribute</p>
+        <p class="text-3xl font-bold text-red-400 glow-red mb-2">Hard</p>
+        <p class="text-xs text-white/30">No audience. No reach. No plan.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 3: The Gap -->
+  <section class="slide" data-slide="2">
+    <p class="label">THE GAP</p>
+    <h2 class="text-4xl md:text-5xl font-bold text-center mb-12 max-w-3xl leading-tight">Some numbers to think about</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl mb-10">
+      <div class="diagram-box">
+        <p class="text-sm text-cyan-400 font-semibold mb-3 code-text">cal.ai</p>
+        <p class="text-4xl font-black text-cyan-300 glow mb-2">10M+</p>
+        <p class="text-sm text-white/40">impressions from a single launch video</p>
+        <p class="text-xs text-white/20 mt-2">Built with AI. Distributed with AI.</p>
+      </div>
+      <div class="diagram-box">
+        <p class="text-sm text-red-400 font-semibold mb-3 code-text">Reality check</p>
+        <p class="text-4xl font-black text-red-400 glow-red mb-2">95%</p>
+        <p class="text-sm text-white/40">of vibe-coded projects never reach 100 users</p>
+        <p class="text-xs text-white/20 mt-2">Great product. Zero distribution.</p>
+      </div>
+    </div>
+    <p class="text-lg text-white/50 font-light text-center max-w-2xl">The bottleneck isn't code anymore. <span class="text-cyan-300 font-semibold">It's attention.</span></p>
+  </section>
+
+  <!-- Slide 4: AI Marketing -->
+  <section class="slide" data-slide="3">
+    <p class="label">THE APPROACH</p>
+    <h2 class="text-3xl md:text-4xl font-bold text-center mb-12 max-w-3xl leading-tight">What if your AI agent also handled <span class="text-cyan-300">distribution</span>?</h2>
+    <div class="flex flex-col md:flex-row items-center gap-4 w-full max-w-5xl mb-10">
+      <div class="diagram-box flex-1 text-center">
+        <p class="code-text text-cyan-400 text-xs mb-2">01</p>
+        <p class="text-xl font-bold text-green-400 mb-2">Generate</p>
+        <p class="text-xs text-white/40">AI creates video, copy, assets from your repo</p>
+      </div>
+      <div class="step-line hidden md:block"></div>
+      <div class="diagram-box flex-1 text-center">
+        <p class="code-text text-cyan-400 text-xs mb-2">02</p>
+        <p class="text-xl font-bold text-green-400 mb-2">Post</p>
+        <p class="text-xs text-white/40">Publishes to X, LinkedIn, YouTube automatically</p>
+      </div>
+      <div class="step-line hidden md:block"></div>
+      <div class="diagram-box flex-1 text-center">
+        <p class="code-text text-cyan-400 text-xs mb-2">03</p>
+        <p class="text-xl font-bold text-green-400 mb-2">Analyze</p>
+        <p class="text-xs text-white/40">Tracks engagement, impressions, click-through</p>
+      </div>
+      <div class="step-line hidden md:block"></div>
+      <div class="diagram-box flex-1 text-center">
+        <p class="code-text text-cyan-400 text-xs mb-2">04</p>
+        <p class="text-xl font-bold text-green-400 mb-2">Iterate</p>
+        <p class="text-xs text-white/40">Learns what works, adjusts strategy, repeats</p>
+      </div>
+    </div>
+    <p class="text-base text-white/40 font-light text-center">The same agent that builds can also distribute.</p>
+  </section>
+
+  <!-- Slide 5: Demo Transition -->
+  <section class="slide" data-slide="4">
+    <p class="label">LIVE DEMO</p>
+    <h2 class="text-5xl md:text-6xl font-black text-center mb-4 glow text-cyan-300">Let's see it in action.</h2>
+    <p class="text-lg text-white/50 font-light text-center max-w-2xl mb-12">An AI agent will generate a video about this meetup and post it to X. <span class="text-white/70 font-semibold">Right now.</span></p>
+    <div class="terminal-box">
+      <div class="terminal-header">
+        <span style="background:#ff5f57"></span>
+        <span style="background:#febc2e"></span>
+        <span style="background:#28c840"></span>
+      </div>
+      <p class="text-green-400 mb-1">$ <span class="text-white/70">claude</span></p>
+      <p class="text-white/50 mb-1">&gt; Generate a 30s video about the Cursor Meetup Hamburg</p>
+      <p class="text-white/50 mb-1">&gt; Use Remotion + custom template</p>
+      <p class="text-white/50 mb-1">&gt; Render and upload to X via API</p>
+      <p class="text-cyan-400 mt-3 cursor-blink">Running pipeline...</p>
+    </div>
+  </section>
+
+  <!-- Slide 6: Takeaway -->
+  <section class="slide" data-slide="5">
+    <p class="label">TAKEAWAY</p>
+    <h2 class="text-5xl md:text-6xl font-black text-center mb-12 leading-tight">Build fast.<br/><span class="text-cyan-300 glow">Distribute faster.</span></h2>
+    <div class="flex flex-col gap-4 max-w-xl mb-16">
+      <p class="text-lg text-white/60"><span class="text-cyan-400 mr-3">&rarr;</span>Vibe coding solved the build problem</p>
+      <p class="text-lg text-white/60"><span class="text-cyan-400 mr-3">&rarr;</span>Distribution is the new bottleneck</p>
+      <p class="text-lg text-white/60"><span class="text-cyan-400 mr-3">&rarr;</span>AI agents can handle both</p>
+      <p class="text-lg text-white/60"><span class="text-cyan-400 mr-3">&rarr;</span>Start distributing the day you ship</p>
+    </div>
+    <div class="w-16 h-px bg-white/10 mb-6"></div>
+    <div class="flex flex-col items-center gap-1 text-sm text-white/30">
+      <span class="font-semibold text-white/50">Dzmitry Hramadkin</span>
+      <span class="code-text text-cyan-400/60">@gromdimon</span>
+    </div>
+  </section>
+
+  <!-- Progress Dots -->
+  <div class="progress-dots">
+    <div class="dot active" data-goto="0"></div>
+    <div class="dot" data-goto="1"></div>
+    <div class="dot" data-goto="2"></div>
+    <div class="dot" data-goto="3"></div>
+    <div class="dot" data-goto="4"></div>
+    <div class="dot" data-goto="5"></div>
+  </div>
+
+  <!-- Keyboard Hint -->
+  <div class="kbd-hint">
+    <kbd>&larr;</kbd> <kbd>&rarr;</kbd> <kbd>Space</kbd>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const dots = document.querySelectorAll('.dot');
+    let current = 0;
+
+    function goTo(index) {
+      if (index < 0 || index >= slides.length || index === current) return;
+      const prev = current;
+      current = index;
+
+      slides.forEach((s, i) => {
+        s.classList.remove('active', 'exit-up');
+        if (i < current) s.classList.add('exit-up');
+      });
+      slides[current].classList.add('active');
+
+      dots.forEach((d, i) => d.classList.toggle('active', i === current));
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+        e.preventDefault();
+        goTo(current + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        goTo(current - 1);
+      }
+    });
+
+    dots.forEach(dot => {
+      dot.addEventListener('click', () => goTo(parseInt(dot.dataset.goto)));
+    });
+  </script>
+</body>
+</html>
