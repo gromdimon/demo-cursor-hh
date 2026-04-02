@@ -1,0 +1,13 @@
+{
+  "name": "cursor-meetup-scripts",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@google/generative-ai": "^0.21.0",
+    "twitter-api-v2": "^1.18.0",
+    "dotenv": "^16.4.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  }
+}
