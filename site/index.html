@@ -10,56 +10,47 @@
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --cyan: #00fff2;
-      --magenta: #ff00ff;
-      --green: #39ff14;
+      --cyan: #00e5ff;
+      --cyan-dim: #007a8a;
       --amber: #ffbf00;
-      --red: #ff2a2a;
-      --bg: #0a0a12;
-      --surface: #12121e;
+      --red: #ff3b3b;
+      --green: #39ff14;
+      --bg: #08080f;
+      --surface: #0e0e18;
+      --muted: #6a6a80;
+      --text: #c8c8d4;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { overflow: hidden; height: 100vh; background: var(--bg); color: #e0e0e0; }
+    html, body { overflow: hidden; height: 100vh; background: var(--bg); color: var(--text); }
 
     /* ===== CRT EFFECTS ===== */
-
-    /* Scanlines overlay */
     .crt-scanlines {
       position: fixed; inset: 0; z-index: 999; pointer-events: none;
       background: repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 2px,
-        rgba(0, 0, 0, 0.15) 2px,
-        rgba(0, 0, 0, 0.15) 4px
+        0deg, transparent, transparent 3px,
+        rgba(0, 0, 0, 0.08) 3px, rgba(0, 0, 0, 0.08) 4px
       );
     }
-
-    /* CRT vignette + subtle curvature feel */
     .crt-vignette {
       position: fixed; inset: 0; z-index: 998; pointer-events: none;
-      background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.7) 100%);
+      background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.65) 100%);
     }
-
-    /* Screen flicker */
     @keyframes flicker {
-      0%, 100% { opacity: 1; }
-      92% { opacity: 1; }
-      93% { opacity: 0.8; }
-      94% { opacity: 1; }
-      96% { opacity: 0.9; }
-      97% { opacity: 1; }
+      0%, 91%, 93.5%, 95%, 97.5%, 100% { opacity: 1; }
+      92% { opacity: 0.92; }
+      94% { opacity: 0.96; }
+      96% { opacity: 0.94; }
     }
-    .crt-flicker { animation: flicker 4s infinite; }
+    .crt-flicker { animation: flicker 6s infinite; }
 
-    /* ===== PIXEL GRID BACKGROUND ===== */
+    /* ===== SUBTLE GRID ===== */
     .pixel-grid {
       position: fixed; inset: 0; z-index: 0; pointer-events: none;
       background-image:
-        linear-gradient(rgba(0,255,242,0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,255,242,0.04) 1px, transparent 1px);
-      background-size: 16px 16px;
+        linear-gradient(rgba(0,229,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,0.025) 1px, transparent 1px);
+      background-size: 20px 20px;
     }
 
     /* ===== FONTS ===== */
@@ -78,187 +69,156 @@
     .slide.active { opacity: 1; transform: translateY(0); pointer-events: auto; z-index: 2; }
     .slide.exit-up { opacity: 0; transform: translateY(-40px); }
 
-    /* ===== GLITCH TEXT ===== */
+    /* ===== GLITCH (subtle) ===== */
     @keyframes glitch-1 {
-      0%, 100% { clip-path: inset(0 0 90% 0); transform: translate(-2px, 0); }
-      20% { clip-path: inset(30% 0 40% 0); transform: translate(2px, 0); }
-      40% { clip-path: inset(60% 0 10% 0); transform: translate(-1px, 0); }
-      60% { clip-path: inset(10% 0 70% 0); transform: translate(1px, 0); }
-      80% { clip-path: inset(80% 0 5% 0); transform: translate(-2px, 0); }
+      0%, 100% { clip-path: inset(0 0 92% 0); transform: translate(-1px, 0); }
+      25% { clip-path: inset(35% 0 45% 0); transform: translate(1px, 0); }
+      50% { clip-path: inset(65% 0 15% 0); transform: translate(-1px, 0); }
+      75% { clip-path: inset(10% 0 75% 0); transform: translate(1px, 0); }
     }
     @keyframes glitch-2 {
-      0%, 100% { clip-path: inset(85% 0 0 0); transform: translate(2px, 0); }
-      20% { clip-path: inset(20% 0 50% 0); transform: translate(-2px, 0); }
-      40% { clip-path: inset(50% 0 20% 0); transform: translate(1px, 0); }
-      60% { clip-path: inset(0 0 80% 0); transform: translate(-1px, 0); }
-      80% { clip-path: inset(70% 0 15% 0); transform: translate(2px, 0); }
+      0%, 100% { clip-path: inset(88% 0 0 0); transform: translate(1px, 0); }
+      25% { clip-path: inset(15% 0 55% 0); transform: translate(-1px, 0); }
+      50% { clip-path: inset(50% 0 25% 0); transform: translate(1px, 0); }
+      75% { clip-path: inset(0 0 85% 0); transform: translate(-1px, 0); }
     }
-
-    .glitch {
-      position: relative;
-    }
-    .glitch::before,
-    .glitch::after {
+    .glitch { position: relative; }
+    .glitch::before, .glitch::after {
       content: attr(data-text);
-      position: absolute; left: 0; top: 0;
-      width: 100%; height: 100%;
+      position: absolute; left: 0; top: 0; width: 100%; height: 100%;
     }
     .glitch::before {
       color: var(--cyan);
-      animation: glitch-1 3s infinite linear;
-      opacity: 0.6;
+      animation: glitch-1 4s infinite linear;
+      opacity: 0.35;
     }
     .glitch::after {
-      color: var(--magenta);
-      animation: glitch-2 3s infinite linear;
-      opacity: 0.6;
-    }
-
-    /* ===== NEON GLOWS ===== */
-    .neon-cyan {
-      color: var(--cyan);
-      text-shadow:
-        0 0 7px var(--cyan),
-        0 0 20px var(--cyan),
-        0 0 42px rgba(0,255,242,0.4),
-        0 0 82px rgba(0,255,242,0.2);
-    }
-    .neon-magenta {
-      color: var(--magenta);
-      text-shadow:
-        0 0 7px var(--magenta),
-        0 0 20px var(--magenta),
-        0 0 42px rgba(255,0,255,0.4);
-    }
-    .neon-green {
-      color: var(--green);
-      text-shadow:
-        0 0 7px var(--green),
-        0 0 20px var(--green),
-        0 0 42px rgba(57,255,20,0.3);
-    }
-    .neon-red {
-      color: var(--red);
-      text-shadow:
-        0 0 7px var(--red),
-        0 0 20px var(--red),
-        0 0 42px rgba(255,42,42,0.3);
-    }
-    .neon-amber {
       color: var(--amber);
-      text-shadow:
-        0 0 7px var(--amber),
-        0 0 20px var(--amber),
-        0 0 42px rgba(255,191,0,0.3);
+      animation: glitch-2 4s infinite linear;
+      opacity: 0.25;
     }
 
-    /* ===== PIXEL BOXES ===== */
+    /* ===== COLORS ===== */
+
+    /* Primary — cyan: headings, labels, key accents */
+    .c-primary {
+      color: var(--cyan);
+      text-shadow: 0 0 8px rgba(0,229,255,0.4), 0 0 25px rgba(0,229,255,0.15);
+    }
+
+    /* Accent — amber: rare emphasis only */
+    .c-accent {
+      color: var(--amber);
+      text-shadow: 0 0 8px rgba(255,191,0,0.35), 0 0 20px rgba(255,191,0,0.1);
+    }
+
+    /* Danger — red: "broken", "hard" */
+    .c-danger {
+      color: var(--red);
+      text-shadow: 0 0 8px rgba(255,59,59,0.35), 0 0 20px rgba(255,59,59,0.1);
+    }
+
+    /* Success — used sparingly outside terminal */
+    .c-success {
+      color: #5eead4;
+      text-shadow: 0 0 8px rgba(94,234,212,0.3);
+    }
+
+    /* Terminal green — only inside terminal blocks */
+    .t-green {
+      color: var(--green);
+      text-shadow: 0 0 6px rgba(57,255,20,0.3);
+    }
+
+    /* Muted text */
+    .c-muted { color: var(--muted); }
+    .c-dim { color: #484860; }
+
+    /* ===== BOXES ===== */
     .pixel-box {
       background: var(--surface);
-      border: 2px solid var(--cyan);
-      box-shadow:
-        0 0 8px rgba(0,255,242,0.15),
-        inset 0 0 8px rgba(0,255,242,0.05);
+      border: 1px solid var(--cyan-dim);
+      box-shadow: 0 0 6px rgba(0,229,255,0.08);
       padding: 1.5rem;
-      position: relative;
     }
-    .pixel-box::before {
-      content: '';
-      position: absolute; top: -2px; left: -2px; right: -2px; bottom: -2px;
-      background: linear-gradient(45deg, var(--cyan), var(--magenta), var(--cyan));
-      z-index: -1;
-      opacity: 0;
-      transition: opacity 0.3s;
+    .pixel-box-danger {
+      border-color: rgba(255,59,59,0.4);
+      box-shadow: 0 0 6px rgba(255,59,59,0.08);
     }
-    .pixel-box:hover::before { opacity: 0.1; }
-
-    .pixel-box-red {
-      border-color: var(--red);
-      box-shadow:
-        0 0 8px rgba(255,42,42,0.15),
-        inset 0 0 8px rgba(255,42,42,0.05);
+    .pixel-box-active {
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0,229,255,0.15);
     }
 
     /* ===== TERMINAL ===== */
     .terminal {
-      background: rgba(0,0,0,0.6);
-      border: 1px solid var(--green);
-      box-shadow: 0 0 15px rgba(57,255,20,0.1);
+      background: rgba(0,0,0,0.5);
+      border: 1px solid rgba(57,255,20,0.25);
+      box-shadow: 0 0 10px rgba(57,255,20,0.06);
       padding: 1.5rem;
-      width: 100%; max-width: 700px;
+      width: 100%; max-width: 680px;
     }
     .terminal-header {
-      display: flex; gap: 8px; margin-bottom: 1rem;
-      padding-bottom: 0.75rem;
-      border-bottom: 1px solid rgba(57,255,20,0.2);
+      display: flex; gap: 8px; align-items: center;
+      margin-bottom: 1rem; padding-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(57,255,20,0.12);
     }
-    .terminal-dot { width: 10px; height: 10px; border-radius: 0; }
+    .terminal-dot { width: 8px; height: 8px; }
 
     @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-    .cursor-blink::after { content: '█'; animation: blink 1s step-end infinite; }
+    .cursor-blink::after { content: '█'; animation: blink 1s step-end infinite; color: var(--green); }
 
-    /* ===== FLOW ARROWS ===== */
-    .pixel-arrow {
-      color: var(--cyan);
-      text-shadow: 0 0 10px var(--cyan);
-      font-size: 1.5rem;
-    }
-
-    /* ===== PROGRESS DOTS (pixel squares) ===== */
+    /* ===== PROGRESS ===== */
     .progress {
       position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
       z-index: 1000; display: flex; gap: 12px;
     }
     .pdot {
-      width: 10px; height: 10px; background: #333;
+      width: 8px; height: 8px; background: #222;
       cursor: pointer; transition: all 0.3s;
-      border: 1px solid #555;
+      border: 1px solid #3a3a4a;
     }
     .pdot.active {
       background: var(--cyan);
-      box-shadow: 0 0 8px var(--cyan);
+      box-shadow: 0 0 6px var(--cyan);
       border-color: var(--cyan);
     }
 
     /* ===== LABEL ===== */
     .label {
       font-family: 'Press Start 2P', monospace;
-      font-size: 0.6rem;
-      letter-spacing: 0.25em;
-      color: var(--cyan);
-      margin-bottom: 2rem;
-      text-shadow: 0 0 10px rgba(0,255,242,0.4);
-    }
-
-    /* ===== TYPING ANIMATION ===== */
-    @keyframes typing { from { width: 0; } to { width: 100%; } }
-    .typewriter {
-      overflow: hidden;
-      white-space: nowrap;
-      border-right: 2px solid var(--green);
-      animation: typing 2s steps(40) forwards, blink 0.8s step-end infinite alternate;
-      width: 0;
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      color: var(--cyan-dim);
+      margin-bottom: 2.5rem;
     }
 
     /* ===== ANIMATED BORDER ===== */
-    @keyframes border-pulse {
-      0%, 100% { box-shadow: 0 0 5px rgba(0,255,242,0.2); }
-      50% { box-shadow: 0 0 20px rgba(0,255,242,0.4), 0 0 40px rgba(0,255,242,0.1); }
+    @keyframes border-glow {
+      0%, 100% { border-color: var(--cyan-dim); box-shadow: 0 0 4px rgba(0,229,255,0.1); }
+      50% { border-color: var(--cyan); box-shadow: 0 0 14px rgba(0,229,255,0.2); }
     }
-    .border-pulse { animation: border-pulse 3s ease-in-out infinite; }
+    .border-glow { animation: border-glow 3s ease-in-out infinite; }
 
-    /* ===== STAT COUNTER ===== */
-    @keyframes count-glow {
-      0%, 100% { text-shadow: 0 0 10px var(--cyan), 0 0 30px rgba(0,255,242,0.3); }
-      50% { text-shadow: 0 0 20px var(--cyan), 0 0 50px rgba(0,255,242,0.5), 0 0 80px rgba(0,255,242,0.2); }
+    /* ===== STAT PULSE ===== */
+    @keyframes stat-pulse {
+      0%, 100% { opacity: 0.85; }
+      50% { opacity: 1; }
     }
-    .stat-glow { animation: count-glow 2s ease-in-out infinite; }
+    .stat-pulse { animation: stat-pulse 2.5s ease-in-out infinite; }
 
-    /* ===== KEYBOARD HINT ===== */
+    /* ===== FLOW ARROWS ===== */
+    .flow-arrow {
+      color: var(--cyan-dim);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.8rem;
+    }
+
+    /* ===== KBD HINT ===== */
     .kbd-hint {
       position: fixed; bottom: 2rem; right: 2rem; z-index: 1000;
       font-family: 'Press Start 2P', monospace;
-      font-size: 0.45rem; color: #444;
+      font-size: 0.4rem; color: #2a2a38;
     }
   </style>
 </head>
@@ -272,21 +232,21 @@
     <div class="text-center max-w-4xl">
       <p class="label">CURSOR MEETUP HAMBURG // APR 2026</p>
 
-      <h1 class="pixel text-3xl md:text-4xl mb-4 glitch neon-cyan leading-relaxed" data-text="THE VIBE CODING GAP">
+      <h1 class="pixel text-3xl md:text-4xl mb-6 glitch c-primary leading-relaxed" data-text="THE VIBE CODING GAP">
         THE VIBE CODING GAP
       </h1>
 
-      <div class="mt-8 mb-12">
-        <p class="mono text-base text-white/40 leading-relaxed">
+      <div class="mt-6 mb-14">
+        <p class="mono text-sm c-muted leading-loose">
           > You shipped it in a weekend.<br/>
           > Nobody knows it exists.<span class="cursor-blink"></span>
         </p>
       </div>
 
-      <div class="inline-block pixel-box border-pulse px-8 py-4">
-        <p class="pixel text-xs neon-amber mb-2">PLAYER 1</p>
-        <p class="sans text-lg font-semibold text-white/70">Dzmitry Hramadkin</p>
-        <p class="mono text-sm neon-cyan mt-1">@gromdimon</p>
+      <div class="inline-block pixel-box border-glow px-8 py-5">
+        <p class="pixel text-xs c-accent mb-3">PLAYER 1</p>
+        <p class="sans text-base font-medium" style="color: var(--text)">Dzmitry Hramadkin</p>
+        <p class="mono text-sm c-primary mt-2">@gromdimon</p>
       </div>
     </div>
   </section>
@@ -296,31 +256,31 @@
     <div class="text-center max-w-5xl">
       <p class="label">// THE PROBLEM</p>
 
-      <h2 class="pixel text-xl md:text-2xl mb-4 leading-relaxed">
-        <span class="neon-green">VIBE CODING</span> IS AMAZING
+      <h2 class="pixel text-lg md:text-xl mb-3 leading-relaxed" style="color: var(--text)">
+        VIBE CODING IS <span class="c-primary">AMAZING</span>
       </h2>
-      <h2 class="pixel text-xl md:text-2xl mb-12 leading-relaxed">
-        <span class="neon-red">DISTRIBUTION</span> IS BROKEN
+      <h2 class="pixel text-lg md:text-xl mb-14 leading-relaxed" style="color: var(--text)">
+        DISTRIBUTION IS <span class="c-danger">BROKEN</span>
       </h2>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-4xl">
         <div class="pixel-box text-center">
-          <p class="pixel text-xs text-white/30 mb-4">BUILD</p>
-          <div class="text-5xl mb-3">&#x1F6E0;</div>
-          <p class="pixel text-sm neon-green mb-2">EASY</p>
-          <p class="mono text-xs text-white/30">cursor + claude<br/>= instant prototype</p>
+          <p class="pixel text-xs c-dim mb-4">BUILD</p>
+          <div class="text-4xl mb-4 opacity-80">&#x1F6E0;</div>
+          <p class="pixel text-sm c-success mb-2">EASY</p>
+          <p class="mono text-xs c-muted">cursor + claude<br/>= instant prototype</p>
         </div>
         <div class="pixel-box text-center">
-          <p class="pixel text-xs text-white/30 mb-4">SHIP</p>
-          <div class="text-5xl mb-3">&#x1F680;</div>
-          <p class="pixel text-sm neon-green mb-2">EASY</p>
-          <p class="mono text-xs text-white/30">vercel deploy<br/>one click</p>
+          <p class="pixel text-xs c-dim mb-4">SHIP</p>
+          <div class="text-4xl mb-4 opacity-80">&#x1F680;</div>
+          <p class="pixel text-sm c-success mb-2">EASY</p>
+          <p class="mono text-xs c-muted">vercel deploy<br/>one click</p>
         </div>
-        <div class="pixel-box pixel-box-red text-center">
-          <p class="pixel text-xs text-white/30 mb-4">DISTRIBUTE</p>
-          <div class="text-5xl mb-3">&#x1F4E2;</div>
-          <p class="pixel text-sm neon-red mb-2">HARD</p>
-          <p class="mono text-xs text-white/30">no audience<br/>no reach. no plan.</p>
+        <div class="pixel-box pixel-box-danger text-center">
+          <p class="pixel text-xs c-dim mb-4">DISTRIBUTE</p>
+          <div class="text-4xl mb-4 opacity-80">&#x1F4E2;</div>
+          <p class="pixel text-sm c-danger mb-2">HARD</p>
+          <p class="mono text-xs c-muted">no audience<br/>no reach. no plan.</p>
         </div>
       </div>
     </div>
@@ -331,33 +291,33 @@
     <div class="text-center max-w-5xl">
       <p class="label">// THE GAP</p>
 
-      <h2 class="pixel text-lg md:text-xl mb-12 leading-relaxed">
-        SOME <span class="neon-amber">NUMBERS</span> TO THINK ABOUT
+      <h2 class="pixel text-base md:text-lg mb-14 leading-relaxed" style="color: var(--text)">
+        SOME <span class="c-accent">NUMBERS</span> TO THINK ABOUT
       </h2>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl mb-12">
-        <div class="pixel-box text-left">
-          <p class="pixel text-xs neon-cyan mb-4">CAL.AI</p>
-          <p class="pixel text-2xl md:text-3xl neon-cyan stat-glow mb-3">10M+</p>
-          <p class="mono text-sm text-white/40 mb-1">impressions from one launch video</p>
-          <p class="mono text-xs text-white/20 mt-3">
-            <span class="neon-green">></span> Built with AI.<br/>
-            <span class="neon-green">></span> Distributed with AI.
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl mb-14">
+        <div class="pixel-box pixel-box-active text-left">
+          <p class="pixel text-xs c-primary mb-5">CAL.AI</p>
+          <p class="pixel text-2xl md:text-3xl c-primary stat-pulse mb-3">10M+</p>
+          <p class="mono text-sm c-muted mb-2">impressions from one launch video</p>
+          <p class="mono text-xs c-dim mt-4">
+            > Built with AI.<br/>
+            > Distributed with AI.
           </p>
         </div>
-        <div class="pixel-box pixel-box-red text-left">
-          <p class="pixel text-xs neon-red mb-4">REALITY CHECK</p>
-          <p class="pixel text-2xl md:text-3xl neon-red mb-3">95%</p>
-          <p class="mono text-sm text-white/40 mb-1">of projects never reach 100 users</p>
-          <p class="mono text-xs text-white/20 mt-3">
-            <span class="neon-red">></span> Great product.<br/>
-            <span class="neon-red">></span> Zero distribution.
+        <div class="pixel-box pixel-box-danger text-left">
+          <p class="pixel text-xs c-danger mb-5">REALITY CHECK</p>
+          <p class="pixel text-2xl md:text-3xl c-danger stat-pulse mb-3">95%</p>
+          <p class="mono text-sm c-muted mb-2">of projects never reach 100 users</p>
+          <p class="mono text-xs c-dim mt-4">
+            > Great product.<br/>
+            > Zero distribution.
           </p>
         </div>
       </div>
 
-      <p class="mono text-base text-white/40">
-        The bottleneck isn't code anymore. It's <span class="neon-cyan font-bold">attention</span>.
+      <p class="mono text-sm c-muted">
+        The bottleneck isn't code anymore. It's <span class="c-primary">attention</span>.
       </p>
     </div>
   </section>
@@ -367,39 +327,39 @@
     <div class="text-center max-w-5xl">
       <p class="label">// THE APPROACH</p>
 
-      <h2 class="pixel text-base md:text-lg mb-12 leading-relaxed">
-        WHAT IF YOUR <span class="neon-cyan">AI AGENT</span><br/>
-        ALSO HANDLED <span class="neon-magenta">DISTRIBUTION</span>?
+      <h2 class="pixel text-sm md:text-base mb-14 leading-loose" style="color: var(--text)">
+        WHAT IF YOUR <span class="c-primary">AI AGENT</span><br/>
+        ALSO HANDLED <span class="c-accent">DISTRIBUTION</span>?
       </h2>
 
-      <div class="flex flex-col md:flex-row items-center gap-4 w-full max-w-5xl mb-10">
-        <div class="pixel-box flex-1 text-center border-pulse">
-          <p class="pixel text-xs neon-cyan mb-3">01</p>
-          <p class="pixel text-xs neon-green mb-2">GENERATE</p>
-          <p class="mono text-xs text-white/35">AI creates video,<br/>copy, assets</p>
+      <div class="flex flex-col md:flex-row items-center gap-3 w-full max-w-5xl mb-12">
+        <div class="pixel-box pixel-box-active flex-1 text-center">
+          <p class="pixel text-xs c-primary mb-3">01</p>
+          <p class="pixel text-xs c-success mb-2">GENERATE</p>
+          <p class="mono text-xs c-muted">AI creates video,<br/>copy, assets</p>
         </div>
-        <div class="pixel-arrow hidden md:block">>>></div>
+        <div class="flow-arrow hidden md:block">></div>
         <div class="pixel-box flex-1 text-center">
-          <p class="pixel text-xs neon-cyan mb-3">02</p>
-          <p class="pixel text-xs neon-green mb-2">POST</p>
-          <p class="mono text-xs text-white/35">publishes to X,<br/>LinkedIn, YouTube</p>
+          <p class="pixel text-xs c-primary mb-3">02</p>
+          <p class="mono pixel text-xs" style="color: var(--text); margin-bottom: 0.5rem;">POST</p>
+          <p class="mono text-xs c-muted">publishes to X,<br/>LinkedIn, YouTube</p>
         </div>
-        <div class="pixel-arrow hidden md:block">>>></div>
+        <div class="flow-arrow hidden md:block">></div>
         <div class="pixel-box flex-1 text-center">
-          <p class="pixel text-xs neon-cyan mb-3">03</p>
-          <p class="pixel text-xs neon-green mb-2">ANALYZE</p>
-          <p class="mono text-xs text-white/35">tracks engagement<br/>& click-through</p>
+          <p class="pixel text-xs c-primary mb-3">03</p>
+          <p class="mono pixel text-xs" style="color: var(--text); margin-bottom: 0.5rem;">ANALYZE</p>
+          <p class="mono text-xs c-muted">tracks engagement<br/>& performance</p>
         </div>
-        <div class="pixel-arrow hidden md:block">>>></div>
+        <div class="flow-arrow hidden md:block">></div>
         <div class="pixel-box flex-1 text-center">
-          <p class="pixel text-xs neon-cyan mb-3">04</p>
-          <p class="pixel text-xs neon-green mb-2">ITERATE</p>
-          <p class="mono text-xs text-white/35">learns what works,<br/>adjusts, repeats</p>
+          <p class="pixel text-xs c-primary mb-3">04</p>
+          <p class="mono pixel text-xs" style="color: var(--text); margin-bottom: 0.5rem;">ITERATE</p>
+          <p class="mono text-xs c-muted">learns what works,<br/>adjusts, repeats</p>
         </div>
       </div>
 
-      <p class="mono text-sm text-white/30">
-        <span class="neon-green">></span> The same agent that builds can also distribute.
+      <p class="mono text-xs c-dim">
+        > The same agent that builds can also distribute.
       </p>
     </div>
   </section>
@@ -409,13 +369,13 @@
     <div class="text-center max-w-4xl">
       <p class="label">// LIVE DEMO</p>
 
-      <h2 class="pixel text-2xl md:text-3xl glitch neon-cyan mb-8 leading-relaxed" data-text="LET'S SEE IT IN ACTION">
+      <h2 class="pixel text-xl md:text-2xl glitch c-primary mb-10 leading-relaxed" data-text="LET'S SEE IT IN ACTION">
         LET'S SEE IT IN ACTION
       </h2>
 
-      <p class="mono text-base text-white/40 mb-10">
+      <p class="mono text-sm c-muted mb-12">
         An AI agent will generate a video about this meetup<br/>
-        and post it to X. <span class="neon-amber font-bold">Right now.</span>
+        and post it to X. <span class="c-accent">Right now.</span>
       </p>
 
       <div class="terminal">
@@ -423,16 +383,16 @@
           <div class="terminal-dot" style="background:var(--red)"></div>
           <div class="terminal-dot" style="background:var(--amber)"></div>
           <div class="terminal-dot" style="background:var(--green)"></div>
-          <span class="mono text-xs text-white/20 ml-3">~/cursor-hh-presentation</span>
+          <span class="mono text-xs c-dim ml-3">~/cursor-hh-presentation</span>
         </div>
         <div class="mono text-sm leading-loose">
-          <p><span class="neon-green">$</span> <span class="text-white/60">cursor</span> <span class="neon-cyan">run-pipeline</span></p>
-          <p class="text-white/30 mt-2">
-            <span class="neon-cyan">[1/3]</span> gemini:generate-content<br/>
-            <span class="neon-cyan">[2/3]</span> remotion:render-video<br/>
-            <span class="neon-cyan">[3/3]</span> x:post-to-x
+          <p><span class="t-green">$</span> <span style="color: var(--text)">cursor</span> <span class="c-primary">run-pipeline</span></p>
+          <p class="c-dim mt-2" style="line-height: 2;">
+            <span class="c-primary">[1/3]</span> gemini:generate-content<br/>
+            <span class="c-primary">[2/3]</span> remotion:render-video<br/>
+            <span class="c-primary">[3/3]</span> x:post-to-x
           </p>
-          <p class="neon-green mt-3 cursor-blink">Awaiting launch...</p>
+          <p class="t-green mt-3 cursor-blink">Awaiting launch...</p>
         </div>
       </div>
     </div>
@@ -443,39 +403,39 @@
     <div class="text-center max-w-4xl">
       <p class="label">// TAKEAWAY</p>
 
-      <h2 class="pixel text-xl md:text-2xl mb-4 leading-relaxed">
-        BUILD <span class="neon-green">FAST</span>.
+      <h2 class="pixel text-lg md:text-xl mb-3 leading-relaxed" style="color: var(--text)">
+        BUILD <span class="c-success">FAST</span>.
       </h2>
-      <h2 class="pixel text-xl md:text-2xl mb-12 leading-relaxed">
-        DISTRIBUTE <span class="neon-cyan">FASTER</span>.
+      <h2 class="pixel text-lg md:text-xl mb-14 leading-relaxed" style="color: var(--text)">
+        DISTRIBUTE <span class="c-primary">FASTER</span>.
       </h2>
 
-      <div class="text-left max-w-xl mx-auto mb-16 space-y-4">
-        <p class="mono text-sm text-white/50">
-          <span class="neon-cyan mr-3">>></span>Vibe coding solved the build problem
+      <div class="text-left max-w-lg mx-auto mb-16 space-y-5">
+        <p class="mono text-sm c-muted">
+          <span class="c-primary mr-3">></span>Vibe coding solved the build problem
         </p>
-        <p class="mono text-sm text-white/50">
-          <span class="neon-cyan mr-3">>></span>Distribution is the new bottleneck
+        <p class="mono text-sm c-muted">
+          <span class="c-primary mr-3">></span>Distribution is the new bottleneck
         </p>
-        <p class="mono text-sm text-white/50">
-          <span class="neon-cyan mr-3">>></span>AI agents can handle both
+        <p class="mono text-sm c-muted">
+          <span class="c-primary mr-3">></span>AI agents can handle both
         </p>
-        <p class="mono text-sm text-white/50">
-          <span class="neon-cyan mr-3">>></span>Start distributing the day you ship
+        <p class="mono text-sm c-muted">
+          <span class="c-primary mr-3">></span>Start distributing the day you ship
         </p>
       </div>
 
-      <div class="inline-block pixel-box border-pulse px-8 py-4">
-        <p class="pixel text-xs neon-amber mb-2">GG WP</p>
-        <p class="sans text-lg font-semibold text-white/70">Dzmitry Hramadkin</p>
-        <p class="mono text-sm neon-cyan mt-1">@gromdimon</p>
+      <div class="inline-block pixel-box border-glow px-8 py-5">
+        <p class="pixel text-xs c-accent mb-3">GG WP</p>
+        <p class="sans text-base font-medium" style="color: var(--text)">Dzmitry Hramadkin</p>
+        <p class="mono text-sm c-primary mt-2">@gromdimon</p>
       </div>
 
-      <p class="mono text-xs text-white/15 mt-8">CURSOR MEETUP HAMBURG // APR 2026</p>
+      <p class="mono text-xs c-dim mt-10">CURSOR MEETUP HAMBURG // APR 2026</p>
     </div>
   </section>
 
-  <!-- Progress (pixel squares) -->
+  <!-- Progress -->
   <div class="progress">
     <div class="pdot active" data-goto="0"></div>
     <div class="pdot" data-goto="1"></div>
@@ -485,10 +445,7 @@
     <div class="pdot" data-goto="5"></div>
   </div>
 
-  <!-- Keyboard Hint -->
-  <div class="kbd-hint">
-    [ARROWS] or [SPACE]
-  </div>
+  <div class="kbd-hint">[ARROWS] or [SPACE]</div>
 
   <script>
     const slides = document.querySelectorAll('.slide');
