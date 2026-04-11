@@ -1,3 +1,14 @@
+/*
+ * render-video.ts - render the Remotion composition to mp4
+ *
+ * Reads video/public/generated/metadata.json (produced by
+ * generate-content.ts), assembles render props, and shells out
+ * to `npx remotion render`. Output goes to video/out/.
+ *
+ * Set MUSIC=0 to disable background music, OUTPUT_NAME to
+ * override the output filename.
+ */
+
 import * as fs from "fs";
 import * as path from "path";
 import { execSync } from "child_process";

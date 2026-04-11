@@ -1,3 +1,11 @@
+/*
+ * post-to-x.ts - upload the rendered video to X (Twitter)
+ *
+ * Reads the generated metadata for the tweet caption, uploads the
+ * rendered mp4, and posts it. Requires Twitter API v2 credentials
+ * in the environment (see .env.example).
+ */
+
 import { TwitterApi } from "twitter-api-v2";
 import * as fs from "fs";
 import * as path from "path";

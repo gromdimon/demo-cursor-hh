@@ -1,3 +1,21 @@
+/*
+ * generate-content.ts - create text and image assets via Gemini
+ *
+ * This is the core content generation script. It calls Gemini twice:
+ * once for copywriting (headline, tweet caption, video caption) and
+ * once for a swiss-design style image.
+ *
+ * The prompts below are the main creative levers. They were written
+ * and tuned by hand -- tone, constraints, visual style, and concept
+ * metaphors are all intentional. Change them to shift the output.
+ *
+ * Outputs land in video/public/generated/ as metadata.json + image.
+ * Set CONCEPT=port|terminal to pick the visual concept, or leave it
+ * unset to default to "port".
+ *
+ * Requires GEMINI_API_KEY in the environment.
+ */
+
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import * as fs from "fs";
 import * as path from "path";

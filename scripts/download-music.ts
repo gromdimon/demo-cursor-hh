@@ -1,3 +1,14 @@
+/*
+ * download-music.ts - fetch background music for the video render
+ *
+ * Downloads a royalty-free track from Pixabay and writes a
+ * SOURCE.json sidecar with license and provenance info.
+ *
+ * The current track was picked at random from Pixabay's library.
+ * Any Pixabay-licensed track works -- just swap the TRACK constant.
+ * Browse: https://pixabay.com/music/
+ */
+
 import * as fs from "fs";
 import * as path from "path";
 
