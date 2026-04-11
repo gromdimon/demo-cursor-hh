@@ -6,38 +6,37 @@ type CTASceneProps = {
   tagline: string;
 };
 
-const coreParticles = Array.from({ length: 15 }, (_, i) => ({
-  id: i,
-  angle: (i / 15) * Math.PI * 2,
-  radius: 200 + (i % 3) * 60,
-}));
-
 export const CTAScene: React.FC<CTASceneProps> = ({ handle, tagline }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  // Tagline entrance
   const taglineSpring = spring({
     frame,
     fps,
-    config: { damping: 20, stiffness: 100 },
+    config: { damping: 18, stiffness: 100 },
   });
-
   const taglineOpacity = interpolate(taglineSpring, [0, 1], [0, 1]);
   const taglineY = interpolate(taglineSpring, [0, 1], [30, 0]);
 
-  // Handle entrance, delayed 0.5s (15 frames)
   const handleSpring = spring({
     frame: frame - 15,
     fps,
-    config: { damping: 20, stiffness: 100 },
+    config: { damping: 18, stiffness: 100 },
   });
-
   const handleOpacity = interpolate(handleSpring, [0, 1], [0, 1]);
   const handleY = interpolate(handleSpring, [0, 1], [20, 0]);
 
-  // Pulsing glow
-  const glowIntensity = 5 + Math.sin(frame * 0.1) * 3;
+  const labelSpring = spring({
+    frame: frame - 30,
+    fps,
+    config: { damping: 18, stiffness: 100 },
+  });
+  const labelOpacity = interpolate(labelSpring, [0, 1], [0, 1]);
+
+  // red block accent - grows in
+  const blockWidth = interpolate(frame, [0, 20], [0, 80], {
+    extrapolateRight: "clamp",
+  });
 
   return (
     <div
@@ -46,83 +45,94 @@ export const CTAScene: React.FC<CTASceneProps> = ({ handle, tagline }) => {
         height: "100%",
         position: "relative",
         overflow: "hidden",
-        background: "#0d0d0d",
+        background: "#000",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
       }}
     >
-      {/* Settling particles */}
-      {coreParticles.map((p) => {
-        const s = spring({
-          frame,
-          fps,
-          config: { damping: 25, stiffness: 60 },
-        });
+      {/* red accent block - top left */}
+      <div
+        style={{
+          position: "absolute",
+          top: 80,
+          left: 80,
+          width: blockWidth,
+          height: blockWidth,
+          background: "#ff0000",
+        }}
+      />
 
-        const currentRadius = interpolate(s, [0, 1], [p.radius + 100, p.radius]);
-        const px = 540 + Math.cos(p.angle + frame * 0.01) * currentRadius;
-        const py = 540 + Math.sin(p.angle + frame * 0.01) * currentRadius;
-        const particleOpacity = interpolate(s, [0, 1], [0, 0.4]);
-
-        return (
-          <div
-            key={p.id}
-            style={{
-              position: "absolute",
-              left: px,
-              top: py,
-              width: 4,
-              height: 4,
-              borderRadius: "50%",
-              background: "#22d3ee",
-              opacity: particleOpacity,
-            }}
-          />
-        );
-      })}
-
-      {/* Center box */}
+      {/* center content */}
       <div
         style={{
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: 20,
-          padding: "40px 60px",
-          border: "1px solid rgba(34, 211, 238, 0.125)",
-          borderRadius: 16,
-          boxShadow: `0 0 ${glowIntensity}px rgba(34, 211, 238, 0.15), 0 0 ${glowIntensity * 2}px rgba(34, 211, 238, 0.05)`,
+          gap: 24,
         }}
       >
-        {/* Tagline */}
         <div
           style={{
             opacity: taglineOpacity,
             transform: `translateY(${taglineY}px)`,
-            fontFamily: "'Inter', sans-serif",
-            fontSize: 48,
+            fontFamily: "'Satoshi', system-ui, sans-serif",
+            fontSize: 52,
             fontWeight: 700,
             color: "#fff",
             textAlign: "center",
+            textTransform: "lowercase",
           }}
         >
           {tagline}
         </div>
 
-        {/* Handle */}
+        {/* red divider */}
+        <div
+          style={{
+            width: 60,
+            height: 3,
+            background: "#ff0000",
+            opacity: handleOpacity,
+          }}
+        />
+
         <div
           style={{
             opacity: handleOpacity,
             transform: `translateY(${handleY}px)`,
             fontFamily: "'JetBrains Mono', monospace",
-            fontSize: 32,
-            color: "#22d3ee",
+            fontSize: 28,
+            color: "#ff0000",
           }}
         >
           {handle}
         </div>
+
+        <div
+          style={{
+            opacity: labelOpacity,
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: 18,
+            color: "#666",
+          }}
+        >
+          cursor meetup hamburg - apr 2026
+        </div>
       </div>
+
+      {/* red accent block - bottom right */}
+      <div
+        style={{
+          position: "absolute",
+          bottom: 80,
+          right: 80,
+          width: blockWidth,
+          height: blockWidth,
+          background: "#ff0000",
+          opacity: 0.6,
+        }}
+      />
     </div>
   );
 };

@@ -4,7 +4,9 @@ import { execSync } from "child_process";
 
 const VIDEO_DIR = path.join(__dirname, "..", "video");
 const METADATA_PATH = path.join(VIDEO_DIR, "public", "generated", "metadata.json");
-const OUTPUT_PATH = path.join(VIDEO_DIR, "out", "video.mp4");
+function toSafeFilename(raw: string) {
+  return raw.replace(/[^a-z0-9-_]+/gi, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+}
 
 async function main() {
   if (!fs.existsSync(METADATA_PATH)) {
@@ -17,13 +19,32 @@ async function main() {
 
   fs.mkdirSync(path.join(VIDEO_DIR, "out"), { recursive: true });
 
-  const props = JSON.stringify({
+  const props = {
+    concept: metadata.concept ?? "port",
     headline: metadata.headline,
-    caption: metadata.caption,
+    videoCaption: metadata.videoCaption ?? metadata.caption ?? "",
+    tweetCaption: metadata.tweetCaption ?? metadata.caption ?? "",
     imagePath: metadata.imagePath,
-  });
+    musicPath: process.env.MUSIC_PATH || "audio/port.mp3",
+    musicVolume: process.env.MUSIC_VOLUME ? Number(process.env.MUSIC_VOLUME) : 0.18,
+  };
 
-  const cmd = `npx remotion render DemoVideo --output="${OUTPUT_PATH}" --props='${props}'`;
+  // Default: music on (stage-friendly). Set MUSIC=0 to disable.
+  const musicFlag = (process.env.MUSIC ?? "").trim();
+  const hasMusicFile = fs.existsSync(path.join(VIDEO_DIR, "public", props.musicPath));
+  const musicEnabled =
+    musicFlag === "0" ? false : musicFlag === "1" ? true : hasMusicFile;
+  props.musicEnabled = musicEnabled;
+
+  const outputName =
+    process.env.OUTPUT_NAME ||
+    (props.concept ? `video-${props.concept}` : "video");
+  const OUTPUT_PATH = path.join(VIDEO_DIR, "out", `${toSafeFilename(outputName)}.mp4`);
+
+  const propsPath = path.join(VIDEO_DIR, "out", "render-props.json");
+  fs.writeFileSync(propsPath, JSON.stringify(props, null, 2));
+
+  const cmd = `npx remotion render DemoVideo --output="${OUTPUT_PATH}" --props="${propsPath}"`;
   console.log(`Running: ${cmd}`);
 
   execSync(cmd, {

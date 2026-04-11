@@ -1,5 +1,12 @@
 import React from "react";
-import { useCurrentFrame, useVideoConfig, spring, interpolate, Img } from "remotion";
+import {
+  useCurrentFrame,
+  useVideoConfig,
+  spring,
+  interpolate,
+  Img,
+  staticFile,
+} from "remotion";
 
 type AIImageSceneProps = {
   imagePath: string;
@@ -13,24 +20,25 @@ export const AIImageScene: React.FC<AIImageSceneProps> = ({
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  // Image fade in over 1 second (30 frames)
-  const imageOpacity = interpolate(frame, [0, 30], [0, 1], {
+  const resolvedImageSrc = imagePath.startsWith("http")
+    ? imagePath
+    : staticFile(imagePath.replace(/^\/+/, ""));
+
+  const imageOpacity = interpolate(frame, [0, 20], [0, 1], {
     extrapolateRight: "clamp",
   });
 
-  // Slow zoom 1.0 -> 1.1 over 3 seconds (90 frames)
-  const zoom = interpolate(frame, [0, 90], [1.0, 1.1], {
+  const zoom = interpolate(frame, [0, 90], [1.0, 1.05], {
     extrapolateRight: "clamp",
   });
 
-  // Caption slide up with spring, delay 0.5s (15 frames)
   const captionSpring = spring({
     frame: frame - 15,
     fps,
-    config: { damping: 15, stiffness: 120 },
+    config: { damping: 18, stiffness: 100 },
   });
 
-  const captionY = interpolate(captionSpring, [0, 1], [40, 0]);
+  const captionY = interpolate(captionSpring, [0, 1], [30, 0]);
   const captionOpacity = interpolate(captionSpring, [0, 1], [0, 1]);
 
   return (
@@ -40,12 +48,11 @@ export const AIImageScene: React.FC<AIImageSceneProps> = ({
         height: "100%",
         position: "relative",
         overflow: "hidden",
-        background: "#0d0d0d",
+        background: "#000",
       }}
     >
-      {/* Image */}
       <Img
-        src={imagePath}
+        src={resolvedImageSrc}
         style={{
           width: "100%",
           height: "100%",
@@ -55,44 +62,48 @@ export const AIImageScene: React.FC<AIImageSceneProps> = ({
         }}
       />
 
-      {/* Dark gradient overlay at bottom */}
+      {/* bottom gradient */}
       <div
         style={{
           position: "absolute",
           bottom: 0,
           left: 0,
           right: 0,
-          height: "40%",
-          background:
-            "linear-gradient(to bottom, transparent, rgba(0,0,0,0.85))",
+          height: "35%",
+          background: "linear-gradient(to bottom, transparent, #000)",
         }}
       />
 
-      {/* Caption */}
+      {/* red accent line */}
       <div
         style={{
           position: "absolute",
-          bottom: 60,
-          left: 0,
-          right: 0,
-          display: "flex",
-          justifyContent: "center",
+          bottom: 110,
+          left: 80,
+          width: 60,
+          height: 3,
+          background: "#ff0000",
+          opacity: captionOpacity,
+        }}
+      />
+
+      {/* caption */}
+      <div
+        style={{
+          position: "absolute",
+          bottom: 50,
+          left: 80,
+          right: 80,
+          opacity: captionOpacity,
+          transform: `translateY(${captionY}px)`,
+          fontFamily: "'Satoshi', system-ui, sans-serif",
+          fontSize: 32,
+          fontWeight: 400,
+          color: "#fff",
+          lineHeight: 1.4,
         }}
       >
-        <div
-          style={{
-            opacity: captionOpacity,
-            transform: `translateY(${captionY}px)`,
-            fontFamily: "'Inter', sans-serif",
-            fontSize: 36,
-            color: "#fff",
-            textAlign: "center",
-            maxWidth: 800,
-            lineHeight: 1.3,
-          }}
-        >
-          {caption}
-        </div>
+        {caption}
       </div>
     </div>
   );

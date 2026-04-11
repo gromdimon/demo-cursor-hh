@@ -12,9 +12,14 @@ export const RemotionRoot: React.FC = () => {
       width={1080}
       height={1080}
       defaultProps={{
-        headline: "AI Agents Are Taking Over Hamburg",
-        caption: "Built and posted by an AI agent. Live at Cursor Meetup Hamburg.",
-        imagePath: "https://placehold.co/1080x1080/0d0d0d/22d3ee?text=AI+Agent",
+        concept: "port",
+        headline: "the vibe gap is real",
+        videoCaption: "built and posted by an ai agent",
+        tweetCaption: "built and posted by an ai agent. live at cursor meetup hamburg.",
+        imagePath: "https://placehold.co/1080x1080/000/ff0000?text=vibe+gap",
+        musicEnabled: false,
+        musicPath: "audio/port.mp3",
+        musicVolume: 0.18,
       }}
     />
   );

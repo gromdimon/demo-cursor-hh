@@ -2,4 +2,6 @@ node_modules/
 .env
 video/out/
 video/public/generated/
-.DS_Store
+**/.DS_Store
+*.zip
+.claude/

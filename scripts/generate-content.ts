@@ -12,19 +12,36 @@ const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 
 const OUTPUT_DIR = path.join(__dirname, "..", "video", "public", "generated");
 
-async function generateText(): Promise<{ headline: string; caption: string }> {
+type Concept = "port" | "terminal";
+
+function pickConceptFromEnv(): Concept | null {
+  const raw = (process.env.CONCEPT ?? "").trim().toLowerCase();
+  if (!raw) return null;
+  if (raw === "port" || raw === "terminal") return raw;
+  console.warn(`Unknown CONCEPT="${process.env.CONCEPT}". Falling back to random.`);
+  return null;
+}
+
+async function generateText(
+  concept: Concept
+): Promise<{ headline: string; tweetCaption: string; videoCaption: string }> {
   const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
 
-  const prompt = `You are creating a social media post for X (Twitter) about a Cursor meetup in Hamburg, Germany. The post is about AI agents, vibe coding, and developer adoption.
+  const prompt = `you are creating a social media post for x (twitter) about a cursor meetup in hamburg, germany. the topic is the distribution gap - why building products got easy but finding users got harder. ai agents can automate content-driven distribution.
 
-Generate:
-1. A short, punchy headline (max 8 words) for a video overlay
-2. A caption for the X post (max 280 chars, include relevant hashtags)
+generate:
+1. a short headline (max 8 words) for a video overlay. lowercase, no emojis, no dashes.
+2. a caption for the x post (max 280 chars). concise, lowercase, no emojis. include 3-4 relevant hashtags.
+3. a short on-video caption (max 12 words). lowercase, no emojis. no hashtags.
 
-The tone should be energetic, tech-forward, and slightly provocative.
+the tone should be direct, confident, slightly provocative. think developer writing for developers.
 
-Respond in JSON format exactly like this:
-{"headline": "your headline here", "caption": "your caption here"}`;
+respond in JSON format exactly like this:
+{"headline": "your headline here", "tweetCaption": "your caption here", "videoCaption": "your on-video caption here"}
+
+the visual concept for the post is "${concept}".
+if concept is "port": use port of hamburg / containers / routing / congestion metaphors.
+if concept is "terminal": use terminal to feed / pipeline automation / assembly line metaphors.`;
 
   const result = await model.generateContent(prompt);
   const text = result.response.text();
@@ -35,20 +52,31 @@ Respond in JSON format exactly like this:
   return JSON.parse(jsonMatch[0]);
 }
 
-async function generateImage(headline: string): Promise<string> {
-  const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash-preview-image-generation" });
+async function generateImage(headline: string, concept: Concept): Promise<string> {
+  const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash-image" });
 
-  const prompt = `Generate a visually striking, dark-themed image (1080x1080) for a social media post about: "${headline}".
-Style: Dark background, cyberpunk/tech aesthetic, subtle cyan and green glows, abstract code patterns. No text in the image.
-The image should feel like a futuristic tech event promotion.`;
+  const conceptPrompt =
+    concept === "port"
+      ? `minimal top-down container yard abstraction. clean rectangles as containers aligned to a swiss grid. one simple crane silhouette. one red routing line passing through a congestion point. no real-world detail, no photo realism.`
+      : `minimal terminal-to-feed abstraction. a single terminal window frame (just rectangles and lines), a blinking cursor shape, and a few solid blocks flowing into a feed-card layout grid. no real-world detail, no photo realism.`;
 
-  const result = await model.generateContent(prompt);
+  const prompt = `generate a 1080x1080 image for a social media post about: "${headline}".
+
+style: swiss design / international typographic style. pure black background. geometric shapes - circles, lines, grids. use only black, white, and red (#ff0000). high contrast. clean, minimal, structured. no text in the image. no gradients. no glow effects. think josef muller-brockmann meets tech.`;
+
+  const promptWithConcept = `${prompt}
+
+concept: ${concept}
+composition: ${conceptPrompt}`;
+
+  const result = await model.generateContent(promptWithConcept);
   const response = result.response;
 
   for (const part of response.candidates?.[0]?.content?.parts ?? []) {
     if (part.inlineData) {
       const imageBuffer = Buffer.from(part.inlineData.data, "base64");
-      const imagePath = path.join(OUTPUT_DIR, "ai-image.png");
+      const imageFilename = `ai-image-${concept}.png`;
+      const imagePath = path.join(OUTPUT_DIR, imageFilename);
       fs.writeFileSync(imagePath, imageBuffer);
       console.log(`Image saved to: ${imagePath}`);
       return imagePath;
@@ -61,18 +89,24 @@ The image should feel like a futuristic tech event promotion.`;
 async function main() {
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
+  const concept: Concept = pickConceptFromEnv() ?? "port";
+
   console.log("Generating text content...");
-  const { headline, caption } = await generateText();
+  const { headline, tweetCaption, videoCaption } = await generateText(concept);
   console.log(`Headline: ${headline}`);
-  console.log(`Caption: ${caption}`);
+  console.log(`Tweet caption: ${tweetCaption}`);
+  console.log(`Video caption: ${videoCaption}`);
+  console.log(`Concept: ${concept}`);
 
   console.log("Generating image...");
-  const imagePath = await generateImage(headline);
+  const imagePath = await generateImage(headline, concept);
 
   const metadata = {
+    concept,
     headline,
-    caption,
-    imagePath: "generated/ai-image.png",
+    tweetCaption,
+    videoCaption,
+    imagePath: `generated/ai-image-${concept}.png`,
     generatedAt: new Date().toISOString(),
   };
 

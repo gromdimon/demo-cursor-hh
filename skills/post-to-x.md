@@ -1,20 +1,23 @@
 ---
-name: post-to-x
-description: Post the rendered demo video to X (Twitter) with generated caption
----
 
-Post the rendered video and caption to X.
+## name: post-to-x
 
-## Prerequisites
+description: post the rendered demo video to x (twitter) with generated caption
+
+post the rendered video and caption to x.
+
+## prerequisites
+
 - `video/public/generated/metadata.json` must exist
 - `video/out/video.mp4` must exist
-- X API credentials must be in `.env`
+- twitter api credentials must be in `.env`
 
-## Steps
+## steps
 
-1. Load environment variables from `/Users/gromdimon/Working/cursor-hh-presentation/.env`
-2. Run the posting script:
-   ```bash
-   cd /Users/gromdimon/Working/cursor-hh-presentation/scripts && npx bun run post-to-x.ts
-   ```
-3. Report the tweet URL on success
+1. load environment variables from `/Users/gromdimon/Working/cursor-hh-presentation/.env`
+2. run the posting script:
+  ```bash
+   cd /Users/gromdimon/Working/cursor-hh-presentation && set -a && source .env && set +a && cd scripts && bun run post-to-x.ts
+  ```
+3. report the tweet url on success
+

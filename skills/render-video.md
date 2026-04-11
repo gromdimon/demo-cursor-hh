@@ -1,19 +1,28 @@
 ---
-name: render-video
-description: Render the demo video using Remotion with generated content
----
 
-Render the Cursor meetup demo video using Remotion.
+## name: render-video
 
-## Prerequisites
+description: render the demo video using remotion with generated content
+
+render the cursor meetup demo video using remotion.
+
+## design
+
+- swiss design aesthetic - black, white, red (#ff0000)
+- clean typography, no glows, no gradients
+- 1080x1080, 30fps, 10 seconds
+
+## prerequisites
+
 - `video/public/generated/metadata.json` must exist (run generate-content first)
 
-## Steps
+## steps
 
-1. Read metadata from `video/public/generated/metadata.json`
-2. Run the render script:
-   ```bash
-   cd /Users/gromdimon/Working/cursor-hh-presentation/scripts && npx bun run render-video.ts
-   ```
-3. Verify output exists at `video/out/video.mp4`
-4. Report render success and file size
+1. read metadata from `video/public/generated/metadata.json`
+2. run the render script:
+  ```bash
+   cd /Users/gromdimon/Working/cursor-hh-presentation && set -a && source .env && set +a && cd scripts && bun run render-video.ts
+  ```
+3. verify output exists at `video/out/video.mp4`
+4. report render success and file size
+

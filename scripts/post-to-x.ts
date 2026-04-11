@@ -7,9 +7,14 @@ const METADATA_PATH = path.join(VIDEO_DIR, "public", "generated", "metadata.json
 const VIDEO_PATH = path.join(VIDEO_DIR, "out", "video.mp4");
 
 async function main() {
-  const { X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_SECRET } = process.env;
-  if (!X_API_KEY || !X_API_SECRET || !X_ACCESS_TOKEN || !X_ACCESS_SECRET) {
-    console.error("Missing X API credentials in environment");
+  const {
+    TWITTER_API_KEY,
+    TWITTER_API_SECRET_KEY,
+    TWITTER_ACCESS_TOKEN,
+    TWITTER_ACCESS_TOKEN_SECRET,
+  } = process.env;
+  if (!TWITTER_API_KEY || !TWITTER_API_SECRET_KEY || !TWITTER_ACCESS_TOKEN || !TWITTER_ACCESS_TOKEN_SECRET) {
+    console.error("Missing Twitter API credentials in environment");
     process.exit(1);
   }
 
@@ -25,10 +30,10 @@ async function main() {
   const metadata = JSON.parse(fs.readFileSync(METADATA_PATH, "utf-8"));
 
   const client = new TwitterApi({
-    appKey: X_API_KEY,
-    appSecret: X_API_SECRET,
-    accessToken: X_ACCESS_TOKEN,
-    accessSecret: X_ACCESS_SECRET,
+    appKey: TWITTER_API_KEY,
+    appSecret: TWITTER_API_SECRET_KEY,
+    accessToken: TWITTER_ACCESS_TOKEN,
+    accessSecret: TWITTER_ACCESS_TOKEN_SECRET,
   });
 
   console.log("Uploading video to X...");
@@ -40,7 +45,7 @@ async function main() {
 
   console.log("Posting tweet...");
   const tweet = await client.v2.tweet({
-    text: metadata.caption,
+    text: metadata.tweetCaption ?? metadata.caption,
     media: { media_ids: [mediaId] },
   });
 

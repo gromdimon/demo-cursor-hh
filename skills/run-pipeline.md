@@ -1,34 +1,66 @@
 ---
-name: run-pipeline
-description: Run the full demo pipeline — generate content, render video, post to X
----
 
-Run the complete Cursor Hamburg meetup demo pipeline end-to-end.
+## name: run-pipeline
+description: run the full demo pipeline - generate content, render video, post to x
 
-## Pipeline
+run the complete cursor hamburg meetup demo pipeline end-to-end.
 
-Execute these steps in sequence:
+## style guidelines
 
-### Step 1: Generate Content
+all generated content must be:
+
+- lowercase
+- no emojis
+- no em dashes - use hyphens
+- concise and direct
+- swiss design aesthetic (black, white, red)
+
+## pipeline
+
+execute these steps in sequence:
+
+### step 0 (optional): download background music
+
+this uses a pixabay track under the pixabay content license. attribution is not required, but we keep a local source record.
+
 ```bash
-cd /Users/gromdimon/Working/cursor-hh-presentation && source .env && cd scripts && bun run generate-content.ts
+cd /Users/gromdimon/Working/cursor-hh-presentation && set -a && source .env && set +a && cd scripts && bun run download-music.ts
 ```
-Verify: `video/public/generated/metadata.json` and `video/public/generated/ai-image.png` exist.
 
-### Step 2: Render Video
+verify: `video/public/audio/port.mp3` exists.
+
+### step 1: generate content
+
 ```bash
-cd /Users/gromdimon/Working/cursor-hh-presentation/scripts && bun run render-video.ts
+cd /Users/gromdimon/Working/cursor-hh-presentation && set -a && source .env && set +a && cd scripts && bun run generate-content.ts
 ```
-Verify: `video/out/video.mp4` exists.
 
-### Step 3: Post to X
+default concept: `port` (can override by setting `CONCEPT=terminal`).
+
+verify: `video/public/generated/metadata.json` and `video/public/generated/ai-image-port.png` exist.
+
+if output contains emojis or uppercase text - delete metadata.json and rerun.
+
+### step 2: render video
+
 ```bash
-cd /Users/gromdimon/Working/cursor-hh-presentation/scripts && bun run post-to-x.ts
+cd /Users/gromdimon/Working/cursor-hh-presentation && set -a && source .env && set +a && cd scripts && MUSIC=1 OUTPUT_NAME=port bun run render-video.ts
 ```
-Verify: Tweet URL is returned.
 
-## On Success
-Report: "Pipeline complete! Video generated and posted to X." with the tweet URL.
+verify: `video/out/port.mp4` exists.
 
-## On Failure
-Report which step failed and the error. Do not continue to subsequent steps.
+### step 3: post to x
+
+```bash
+cd /Users/gromdimon/Working/cursor-hh-presentation && set -a && source .env && set +a && cd scripts && bun run post-to-x.ts
+```
+
+verify: tweet url is returned.
+
+## on success
+
+report: "pipeline complete. video generated and posted to x." with the tweet url.
+
+## on failure
+
+report which step failed and the error. do not continue to subsequent steps.

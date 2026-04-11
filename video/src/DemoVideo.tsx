@@ -1,51 +1,85 @@
 import React from "react";
-import { useVideoConfig, Sequence } from "remotion";
+import {
+  useVideoConfig,
+  Sequence,
+  Audio,
+  staticFile,
+  useCurrentFrame,
+  interpolate,
+} from "remotion";
 import { AIImageScene } from "./scenes/AIImageScene";
-import { GlitchTransition } from "./scenes/GlitchTransition";
-import { CodeRainScene } from "./scenes/CodeRainScene";
+import { WipeTransition } from "./scenes/WipeTransition";
+import { HeadlineScene } from "./scenes/HeadlineScene";
 import { CTAScene } from "./scenes/CTAScene";
+import { ConceptScene, type Concept } from "./scenes/ConceptScene";
 
 type DemoVideoProps = {
+  concept: Concept;
   headline: string;
-  caption: string;
+  videoCaption: string;
+  tweetCaption: string;
   imagePath: string;
+  musicEnabled?: boolean;
+  musicPath?: string;
+  musicVolume?: number;
 };
 
 export const DemoVideo: React.FC<DemoVideoProps> = ({
+  concept,
   headline,
-  caption,
+  videoCaption,
   imagePath,
+  musicEnabled = false,
+  musicPath = "audio/port.mp3",
+  musicVolume = 0.18,
 }) => {
+  const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+
+  const fadeIn = interpolate(frame, [0, 12], [0, 1], { extrapolateRight: "clamp" });
+  const fadeOut = interpolate(frame, [300 - 18, 300], [1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const volume = musicVolume * Math.min(fadeIn, fadeOut);
 
   return (
     <div
       style={{
         width: "100%",
         height: "100%",
-        background: "#0d0d0d",
+        background: "#000",
         position: "relative",
       }}
     >
-      {/* Scene 1: AI Image (0-3s) */}
+      {musicEnabled ? (
+        <Audio
+          src={staticFile(musicPath)}
+          volume={volume}
+          name="music"
+        />
+      ) : null}
+
+      {/* scene 1: ai image (0-3s) */}
       <Sequence from={0} durationInFrames={3 * fps}>
-        <AIImageScene imagePath={imagePath} caption={caption} />
+        <AIImageScene imagePath={imagePath} caption={videoCaption} />
       </Sequence>
 
-      {/* Scene 2: Glitch Transition (3-4s) */}
+      {/* scene 2: wipe transition (3-4s) */}
       <Sequence from={3 * fps} durationInFrames={1 * fps}>
-        <GlitchTransition />
+        <WipeTransition />
       </Sequence>
 
-      {/* Scene 3: Code Rain (4-7s) */}
+      {/* scene 3: headline + pipeline (4-7s) */}
       <Sequence from={4 * fps} durationInFrames={3 * fps}>
-        <CodeRainScene headline={headline} />
+        <ConceptScene concept={concept} />
+        <HeadlineScene headline={headline} />
       </Sequence>
 
-      {/* Scene 4: CTA (7-10s) */}
+      {/* scene 4: cta (7-10s) */}
       <Sequence from={7 * fps} durationInFrames={3 * fps}>
         <CTAScene
-          tagline="Build fast. Distribute faster."
+          tagline="build fast. distribute faster."
           handle="@gromdimon"
         />
       </Sequence>

@@ -3,435 +3,487 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Vibe Coding Gap — Cursor Meetup Hamburg</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>Distribution Gap — Cursor Meetup Hamburg</title>
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500;700&family=JetBrains+Mono:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --cyan: #00e5ff;
-      --cyan-dim: #007a8a;
-      --amber: #ffbf00;
-      --red: #ff3b3b;
-      --green: #39ff14;
-      --bg: #08080f;
-      --surface: #0e0e18;
-      --muted: #6a6a80;
-      --text: #c8c8d4;
-    }
-
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { overflow: hidden; height: 100vh; background: var(--bg); color: var(--text); }
-
-    /* ===== CRT EFFECTS ===== */
-    .crt-scanlines {
-      position: fixed; inset: 0; z-index: 999; pointer-events: none;
-      background: repeating-linear-gradient(
-        0deg, transparent, transparent 3px,
-        rgba(0, 0, 0, 0.08) 3px, rgba(0, 0, 0, 0.08) 4px
-      );
+    html, body {
+      overflow: hidden; height: 100vh;
+      background: #000; color: #fff;
+      font-family: 'JetBrains Mono', monospace;
     }
-    .crt-vignette {
-      position: fixed; inset: 0; z-index: 998; pointer-events: none;
-      background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.65) 100%);
-    }
-    @keyframes flicker {
-      0%, 91%, 93.5%, 95%, 97.5%, 100% { opacity: 1; }
-      92% { opacity: 0.92; }
-      94% { opacity: 0.96; }
-      96% { opacity: 0.94; }
-    }
-    .crt-flicker { animation: flicker 6s infinite; }
-
-    /* ===== SUBTLE GRID ===== */
-    .pixel-grid {
-      position: fixed; inset: 0; z-index: 0; pointer-events: none;
-      background-image:
-        linear-gradient(rgba(0,229,255,0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,229,255,0.025) 1px, transparent 1px);
-      background-size: 20px 20px;
-    }
-
-    /* ===== FONTS ===== */
-    .pixel { font-family: 'Press Start 2P', monospace; }
-    .mono { font-family: 'JetBrains Mono', monospace; }
-    .sans { font-family: 'Inter', system-ui, sans-serif; }
 
     /* ===== SLIDES ===== */
     .slide {
       position: absolute; inset: 0; width: 100vw; height: 100vh;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 4rem; opacity: 0; transform: translateY(40px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
+      padding: 4rem 6rem;
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
       pointer-events: none; z-index: 1;
     }
     .slide.active { opacity: 1; transform: translateY(0); pointer-events: auto; z-index: 2; }
-    .slide.exit-up { opacity: 0; transform: translateY(-40px); }
+    .slide.exit-up { opacity: 0; transform: translateY(-30px); }
 
-    /* ===== GLITCH (subtle) ===== */
-    @keyframes glitch-1 {
-      0%, 100% { clip-path: inset(0 0 92% 0); transform: translate(-1px, 0); }
-      25% { clip-path: inset(35% 0 45% 0); transform: translate(1px, 0); }
-      50% { clip-path: inset(65% 0 15% 0); transform: translate(-1px, 0); }
-      75% { clip-path: inset(10% 0 75% 0); transform: translate(1px, 0); }
-    }
-    @keyframes glitch-2 {
-      0%, 100% { clip-path: inset(88% 0 0 0); transform: translate(1px, 0); }
-      25% { clip-path: inset(15% 0 55% 0); transform: translate(-1px, 0); }
-      50% { clip-path: inset(50% 0 25% 0); transform: translate(1px, 0); }
-      75% { clip-path: inset(0 0 85% 0); transform: translate(-1px, 0); }
-    }
-    .glitch { position: relative; }
-    .glitch::before, .glitch::after {
-      content: attr(data-text);
-      position: absolute; left: 0; top: 0; width: 100%; height: 100%;
-    }
-    .glitch::before {
-      color: var(--cyan);
-      animation: glitch-1 4s infinite linear;
-      opacity: 0.35;
-    }
-    .glitch::after {
-      color: var(--amber);
-      animation: glitch-2 4s infinite linear;
-      opacity: 0.25;
+    /* ===== TYPOGRAPHY ===== */
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .sans { font-family: 'Inter', system-ui, sans-serif; }
+
+    .block-art {
+      font-family: 'Fira Mono', monospace;
+      line-height: 1.0;
+      letter-spacing: 0;
+      white-space: pre;
+      color: #fff;
+      font-variant-ligatures: none;
+      font-feature-settings: "kern" 0, "liga" 0, "calt" 0;
+      font-kerning: none;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+      letter-spacing: 0;
     }
 
-    /* ===== COLORS ===== */
+    .dim { color: #888; }
+    .mid { color: #bbb; }
 
-    /* Primary — cyan: headings, labels, key accents */
-    .c-primary {
-      color: var(--cyan);
-      text-shadow: 0 0 8px rgba(0,229,255,0.4), 0 0 25px rgba(0,229,255,0.15);
+    h2 { font-size: 2rem; font-weight: 400; letter-spacing: 0.02em; line-height: 1.4; }
+    p { line-height: 1.8; }
+
+    /* ===== DIVIDERS ===== */
+    .divider {
+      width: 100%; max-width: 800px;
+      border: none; border-top: 1px solid #222;
+      margin: 2.5rem 0;
     }
-
-    /* Accent — amber: rare emphasis only */
-    .c-accent {
-      color: var(--amber);
-      text-shadow: 0 0 8px rgba(255,191,0,0.35), 0 0 20px rgba(255,191,0,0.1);
-    }
-
-    /* Danger — red: "broken", "hard" */
-    .c-danger {
-      color: var(--red);
-      text-shadow: 0 0 8px rgba(255,59,59,0.35), 0 0 20px rgba(255,59,59,0.1);
-    }
-
-    /* Success — used sparingly outside terminal */
-    .c-success {
-      color: #5eead4;
-      text-shadow: 0 0 8px rgba(94,234,212,0.3);
-    }
-
-    /* Terminal green — only inside terminal blocks */
-    .t-green {
-      color: var(--green);
-      text-shadow: 0 0 6px rgba(57,255,20,0.3);
-    }
-
-    /* Muted text */
-    .c-muted { color: var(--muted); }
-    .c-dim { color: #484860; }
 
     /* ===== BOXES ===== */
-    .pixel-box {
-      background: var(--surface);
-      border: 1px solid var(--cyan-dim);
-      box-shadow: 0 0 6px rgba(0,229,255,0.08);
-      padding: 1.5rem;
+    .box {
+      border: 1px solid #333;
+      padding: 2rem 2.5rem;
+      background: transparent;
     }
-    .pixel-box-danger {
-      border-color: rgba(255,59,59,0.4);
-      box-shadow: 0 0 6px rgba(255,59,59,0.08);
-    }
-    .pixel-box-active {
-      border-color: var(--cyan);
-      box-shadow: 0 0 12px rgba(0,229,255,0.15);
+    .box-active {
+      border-color: #fff;
     }
 
     /* ===== TERMINAL ===== */
     .terminal {
-      background: rgba(0,0,0,0.5);
-      border: 1px solid rgba(57,255,20,0.25);
-      box-shadow: 0 0 10px rgba(57,255,20,0.06);
-      padding: 1.5rem;
-      width: 100%; max-width: 680px;
+      border: 1px solid #333;
+      padding: 2rem 2.5rem;
+      width: 100%; max-width: 720px;
+      background: transparent;
     }
     .terminal-header {
-      display: flex; gap: 8px; align-items: center;
-      margin-bottom: 1rem; padding-bottom: 0.75rem;
-      border-bottom: 1px solid rgba(57,255,20,0.12);
+      display: flex; gap: 6px; align-items: center;
+      margin-bottom: 1.25rem; padding-bottom: 1rem;
+      border-bottom: 1px solid #222;
     }
-    .terminal-dot { width: 8px; height: 8px; }
+    .terminal-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #444;
+    }
 
     @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-    .cursor-blink::after { content: '█'; animation: blink 1s step-end infinite; color: var(--green); }
+    .cursor-blink::after { content: '█'; animation: blink 1s step-end infinite; }
 
-    /* ===== PROGRESS ===== */
-    .progress {
-      position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
-      z-index: 1000; display: flex; gap: 12px;
-    }
-    .pdot {
-      width: 8px; height: 8px; background: #222;
-      cursor: pointer; transition: all 0.3s;
-      border: 1px solid #3a3a4a;
-    }
-    .pdot.active {
-      background: var(--cyan);
-      box-shadow: 0 0 6px var(--cyan);
-      border-color: var(--cyan);
-    }
-
-    /* ===== LABEL ===== */
-    .label {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 0.55rem;
-      letter-spacing: 0.2em;
-      color: var(--cyan-dim);
+    /* ===== TAG ===== */
+    .tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      color: #888;
+      text-transform: uppercase;
       margin-bottom: 2.5rem;
     }
 
-    /* ===== ANIMATED BORDER ===== */
-    @keyframes border-glow {
-      0%, 100% { border-color: var(--cyan-dim); box-shadow: 0 0 4px rgba(0,229,255,0.1); }
-      50% { border-color: var(--cyan); box-shadow: 0 0 14px rgba(0,229,255,0.2); }
+    /* ===== PROGRESS ===== */
+    .progress {
+      position: fixed; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+      z-index: 1000; display: flex; gap: 12px;
     }
-    .border-glow { animation: border-glow 3s ease-in-out infinite; }
+    .pdot {
+      width: 6px; height: 6px;
+      background: #333; cursor: pointer;
+      transition: background 0.3s;
+    }
+    .pdot.active { background: #fff; }
 
-    /* ===== STAT PULSE ===== */
-    @keyframes stat-pulse {
-      0%, 100% { opacity: 0.85; }
-      50% { opacity: 1; }
+    /* ===== GRID ===== */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      width: 100%; max-width: 960px;
     }
-    .stat-pulse { animation: stat-pulse 2.5s ease-in-out infinite; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+      width: 100%; max-width: 800px;
+    }
 
-    /* ===== FLOW ARROWS ===== */
-    .flow-arrow {
-      color: var(--cyan-dim);
-      font-family: 'Press Start 2P', monospace;
-      font-size: 0.8rem;
+    /* ===== FLOW ===== */
+    .flow {
+      display: flex; align-items: center; gap: 1rem;
+      width: 100%; max-width: 960px;
     }
+    .flow-step {
+      flex: 1;
+      border: 1px solid #333;
+      padding: 1.75rem 1.25rem;
+      text-align: center;
+    }
+    .flow-arrow { color: #444; font-size: 1.2rem; }
 
     /* ===== KBD HINT ===== */
     .kbd-hint {
-      position: fixed; bottom: 2rem; right: 2rem; z-index: 1000;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 0.4rem; color: #2a2a38;
+      position: fixed; bottom: 2.5rem; right: 2.5rem; z-index: 1000;
+      font-size: 0.65rem; color: #333;
+    }
+
+    @media (max-width: 768px) {
+      .slide { padding: 2rem; }
+      .block-art { font-size: 0.5rem !important; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .flow { flex-direction: column; }
+      .flow-arrow { transform: rotate(90deg); }
+      h2 { font-size: 1.5rem; }
     }
   </style>
 </head>
-<body class="crt-flicker">
-  <div class="pixel-grid"></div>
-  <div class="crt-scanlines"></div>
-  <div class="crt-vignette"></div>
+<body>
 
-  <!-- ========== SLIDE 1: INTRO ========== -->
+  <!-- ========== SLIDE 0: INTRO ========== -->
   <section class="slide active" data-slide="0">
-    <div class="text-center max-w-4xl">
-      <p class="label">CURSOR MEETUP HAMBURG // APR 2026</p>
+    <div style="text-align:center; max-width:900px;">
+      <p class="tag">cursor meetup hamburg // apr 2026</p>
 
-      <h1 class="pixel text-3xl md:text-4xl mb-6 glitch c-primary leading-relaxed" data-text="THE VIBE CODING GAP">
-        THE VIBE CODING GAP
-      </h1>
+      <canvas id="art-vibe-gap" style="display: block; margin: 0 auto 3rem; image-rendering: pixelated;"></canvas>
 
-      <div class="mt-6 mb-14">
-        <p class="mono text-sm c-muted leading-loose">
-          > You shipped it in a weekend.<br/>
-          > Nobody knows it exists.<span class="cursor-blink"></span>
-        </p>
-      </div>
+      <p style="font-size: 1.1rem; margin-bottom: 3.5rem; color: #999;">
+        it's getting easier to build products —<br/>
+        it's getting harder to find customers.<span class="cursor-blink"></span>
+      </p>
 
-      <div class="inline-block pixel-box border-glow px-8 py-5">
-        <p class="pixel text-xs c-accent mb-3">PLAYER 1</p>
-        <p class="sans text-base font-medium" style="color: var(--text)">Dzmitry Hramadkin</p>
-        <p class="mono text-sm c-primary mt-2">@gromdimon</p>
-      </div>
+      <hr class="divider" />
+
+      <p class="sans" style="font-size: 1rem; margin-top: 1.5rem;">
+        by Dzmitry Hramyka&nbsp;&nbsp;|&nbsp;&nbsp;@gromdimon&nbsp;&nbsp;|&nbsp;&nbsp;Co-Founder Axioma AI &amp; Neurobro
+      </p>
     </div>
   </section>
 
-  <!-- ========== SLIDE 2: PROBLEM ========== -->
+  <!-- ========== SLIDE 1: PROBLEM ========== -->
   <section class="slide" data-slide="1">
-    <div class="text-center max-w-5xl">
-      <p class="label">// THE PROBLEM</p>
+    <div style="text-align:center; max-width:1050px;">
+      <p class="tag">the problem</p>
 
-      <h2 class="pixel text-lg md:text-xl mb-3 leading-relaxed" style="color: var(--text)">
-        VIBE CODING IS <span class="c-primary">AMAZING</span>
-      </h2>
-      <h2 class="pixel text-lg md:text-xl mb-14 leading-relaxed" style="color: var(--text)">
-        DISTRIBUTION IS <span class="c-danger">BROKEN</span>
-      </h2>
+      <h2 style="margin-bottom: 2.5rem;">vibe coding made everyone a builder<br/>the market didn't scale with it</h2>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-4xl">
-        <div class="pixel-box text-center">
-          <p class="pixel text-xs c-dim mb-4">BUILD</p>
-          <div class="text-4xl mb-4 opacity-80">&#x1F6E0;</div>
-          <p class="pixel text-sm c-success mb-2">EASY</p>
-          <p class="mono text-xs c-muted">cursor + claude<br/>= instant prototype</p>
+      <div style="width: 100%;">
+        <canvas id="chart-apps" style="display: block; margin: 0 auto;"></canvas>
+      </div>
+
+      <div style="display: flex; gap: 1.5rem; width: 100%; margin-top: 1.5rem;">
+        <div class="box" style="flex: 1; text-align: left;">
+          <p class="dim" style="font-size:0.65rem; letter-spacing:0.15em; margin-bottom:0.75rem;">MARCH 2026</p>
+          <p style="font-size:2rem; font-weight:700; margin-bottom:0.4rem;">67,449</p>
+          <p class="mid" style="font-size:0.8rem;">new apps on Google Play<br/>in a single month</p>
         </div>
-        <div class="pixel-box text-center">
-          <p class="pixel text-xs c-dim mb-4">SHIP</p>
-          <div class="text-4xl mb-4 opacity-80">&#x1F680;</div>
-          <p class="pixel text-sm c-success mb-2">EASY</p>
-          <p class="mono text-xs c-muted">vercel deploy<br/>one click</p>
+        <div class="box" style="flex: 1; text-align: left;">
+          <p class="dim" style="font-size:0.65rem; letter-spacing:0.15em; margin-bottom:0.75rem;">VIBE CODING EFFECT</p>
+          <p style="font-size:2rem; font-weight:700; margin-bottom:0.4rem;">2.3&times;</p>
+          <p class="mid" style="font-size:0.8rem;">surge in monthly app<br/>releases since mid-2024</p>
         </div>
-        <div class="pixel-box pixel-box-danger text-center">
-          <p class="pixel text-xs c-dim mb-4">DISTRIBUTE</p>
-          <div class="text-4xl mb-4 opacity-80">&#x1F4E2;</div>
-          <p class="pixel text-sm c-danger mb-2">HARD</p>
-          <p class="mono text-xs c-muted">no audience<br/>no reach. no plan.</p>
+        <div class="box" style="flex: 1; text-align: left;">
+          <p class="dim" style="font-size:0.65rem; letter-spacing:0.15em; margin-bottom:0.75rem;">REALITY</p>
+          <p style="font-size:2rem; font-weight:700; margin-bottom:0.4rem;">68%</p>
+          <p class="mid" style="font-size:0.8rem;">of apps never reach<br/>1,000 downloads</p>
         </div>
       </div>
+
+      <p class="dim" style="font-size: 0.6rem; margin-top: 1rem; text-align: center;">source: 42matters, Statista, Google Play Store, Appfigures</p>
     </div>
   </section>
 
-  <!-- ========== SLIDE 3: THE GAP ========== -->
+  <!-- ========== SLIDE 2: DISTRIBUTION EVOLUTION ========== -->
   <section class="slide" data-slide="2">
-    <div class="text-center max-w-5xl">
-      <p class="label">// THE GAP</p>
+    <div style="text-align:center; max-width:1400px;">
+      <p class="tag">what is distribution?</p>
 
-      <h2 class="pixel text-base md:text-lg mb-14 leading-relaxed" style="color: var(--text)">
-        SOME <span class="c-accent">NUMBERS</span> TO THINK ABOUT
-      </h2>
+      <h2 style="margin-bottom: 3.5rem;">how products find users</h2>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl mb-14">
-        <div class="pixel-box pixel-box-active text-left">
-          <p class="pixel text-xs c-primary mb-5">CAL.AI</p>
-          <p class="pixel text-2xl md:text-3xl c-primary stat-pulse mb-3">10M+</p>
-          <p class="mono text-sm c-muted mb-2">impressions from one launch video</p>
-          <p class="mono text-xs c-dim mt-4">
-            > Built with AI.<br/>
-            > Distributed with AI.
-          </p>
+      <!-- Timeline -->
+      <div style="display: flex; width: 100%; position: relative;">
+
+        <!-- Connecting line -->
+        <div style="position: absolute; top: 2.2rem; left: 5%; right: 5%; height: 1px; background: #444;"></div>
+
+        <div style="flex: 1; text-align: center; position: relative; padding: 0 0.5rem;">
+          <p class="dim" style="font-size: 0.65rem; letter-spacing: 0.1em; margin-bottom: 0.5rem;">1994–2005</p>
+          <div style="width: 10px; height: 10px; background: #666; margin: 0 auto 1.25rem;"></div>
+          <div class="box" style="padding: 1.5rem; text-align: left;">
+            <p style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1.25rem;">Banner &amp; Display</p>
+            <p class="dim" style="font-size: 0.65rem; letter-spacing: 0.1em; margin-bottom: 0.4rem;">ROI</p>
+            <p style="font-size: 0.95rem; margin-bottom: 0.75rem;">~$2 per $1</p>
+            <p class="dim" style="font-size: 0.65rem; letter-spacing: 0.1em; margin-bottom: 0.4rem;">MARKET SHARE</p>
+            <p style="font-size: 0.95rem; margin-bottom: 1.25rem;">&lt;5% of digital spend [declining]</p>
+            <div style="border-top: 1px solid #333; padding-top: 1rem; display: flex; align-items: center; gap: 1rem; opacity: 0.7;">
+              <img src="logos/yahoo.svg" alt="Yahoo" style="height: 14px;">
+              <img src="logos/aol.svg" alt="AOL" style="height: 14px;">
+              <img src="logos/msn.svg" alt="Microsoft" style="height: 14px;">
+            </div>
+          </div>
         </div>
-        <div class="pixel-box pixel-box-danger text-left">
-          <p class="pixel text-xs c-danger mb-5">REALITY CHECK</p>
-          <p class="pixel text-2xl md:text-3xl c-danger stat-pulse mb-3">95%</p>
-          <p class="mono text-sm c-muted mb-2">of projects never reach 100 users</p>
-          <p class="mono text-xs c-dim mt-4">
-            > Great product.<br/>
-            > Zero distribution.
-          </p>
+
+        <div style="flex: 1; text-align: center; position: relative; padding: 0 0.5rem;">
+          <p class="dim" style="font-size: 0.65rem; letter-spacing: 0.1em; margin-bottom: 0.5rem;">2000–2015</p>
+          <div style="width: 10px; height: 10px; background: #999; margin: 0 auto 1.25rem;"></div>
+          <div class="box" style="padding: 1.5rem; text-align: left;">
+            <p style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1.25rem;">Search &amp; SEO</p>
+            <p class="dim" style="font-size: 0.65rem; letter-spacing: 0.1em; margin-bottom: 0.4rem;">ROI</p>
+            <p style="font-size: 0.95rem; margin-bottom: 0.75rem;">$22 per $1 (organic)</p>
+            <p class="dim" style="font-size: 0.65rem; letter-spacing: 0.1em; margin-bottom: 0.4rem;">MARKET SHARE</p>
+            <p style="font-size: 0.95rem; margin-bottom: 1.25rem;">~40% — $136B spend [dominant]</p>
+            <div style="border-top: 1px solid #333; padding-top: 1rem; display: flex; align-items: center; gap: 1rem; opacity: 0.7;">
+              <img src="logos/google.svg" alt="Google" style="height: 14px;">
+              <img src="logos/googleads.svg" alt="Google Ads" style="height: 14px;">
+              <img src="logos/semrush.svg" alt="SEMrush" style="height: 14px;">
+            </div>
+          </div>
         </div>
+
+        <div style="flex: 1; text-align: center; position: relative; padding: 0 0.5rem;">
+          <p class="dim" style="font-size: 0.65rem; letter-spacing: 0.1em; margin-bottom: 0.5rem;">2015–2023</p>
+          <div style="width: 10px; height: 10px; background: #ccc; margin: 0 auto 1.25rem;"></div>
+          <div class="box" style="padding: 1.5rem; text-align: left;">
+            <p style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1.25rem;">Content &amp; Creators</p>
+            <p class="dim" style="font-size: 0.65rem; letter-spacing: 0.1em; margin-bottom: 0.4rem;">ROI</p>
+            <p style="font-size: 0.95rem; margin-bottom: 0.75rem;">$5.78 per $1 (influencer)</p>
+            <p class="dim" style="font-size: 0.65rem; letter-spacing: 0.1em; margin-bottom: 0.4rem;">MARKET SHARE</p>
+            <p style="font-size: 0.95rem; margin-bottom: 1.25rem;">~33% — $96B &amp; growing [fastest]</p>
+            <div style="border-top: 1px solid #333; padding-top: 1rem; display: flex; align-items: center; gap: 1rem; opacity: 0.7;">
+              <img src="logos/youtube.svg" alt="YouTube" style="height: 14px;">
+              <img src="logos/tiktok.svg" alt="TikTok" style="height: 14px;">
+              <img src="logos/instagram.svg" alt="Instagram" style="height: 14px;">
+              <img src="logos/x.svg" alt="X" style="height: 14px;">
+            </div>
+          </div>
+        </div>
+
+        <div style="flex: 1; text-align: center; position: relative; padding: 0 0.5rem;">
+          <p class="dim" style="font-size: 0.65rem; letter-spacing: 0.1em; margin-bottom: 0.5rem;">2024–NOW</p>
+          <div style="width: 10px; height: 10px; background: #fff; margin: 0 auto 1.25rem;"></div>
+          <div class="box box-active" style="padding: 1.5rem; text-align: left;">
+            <p style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1.25rem;">AI Agents</p>
+            <p class="dim" style="font-size: 0.65rem; letter-spacing: 0.1em; margin-bottom: 0.4rem;">ROI</p>
+            <p style="font-size: 0.95rem; margin-bottom: 0.75rem;">~zero marginal cost</p>
+            <p class="dim" style="font-size: 0.65rem; letter-spacing: 0.1em; margin-bottom: 0.4rem;">MARKET SHARE</p>
+            <p style="font-size: 0.95rem; margin-bottom: 1.25rem;">emerging — 50%+ of web [exploding]</p>
+            <div style="border-top: 1px solid #333; padding-top: 1rem; display: flex; align-items: center; gap: 1rem; opacity: 0.7;">
+              <img src="logos/openai.svg" alt="OpenAI" style="height: 14px;">
+              <img src="logos/anthropic.svg" alt="Anthropic" style="height: 14px;">
+              <img src="logos/cursor.svg" alt="Cursor" style="height: 14px;">
+              <img src="logos/gemini.svg" alt="Gemini" style="height: 14px;">
+            </div>
+          </div>
+        </div>
+
       </div>
 
-      <p class="mono text-sm c-muted">
-        The bottleneck isn't code anymore. It's <span class="c-primary">attention</span>.
-      </p>
     </div>
   </section>
 
-  <!-- ========== SLIDE 4: AI MARKETING ========== -->
+  <!-- ========== SLIDE 3: CASE STUDIES ========== -->
   <section class="slide" data-slide="3">
-    <div class="text-center max-w-5xl">
-      <p class="label">// THE APPROACH</p>
+    <div style="text-align:center; max-width:1300px;">
+      <p class="tag">it's already happening</p>
 
-      <h2 class="pixel text-sm md:text-base mb-14 leading-loose" style="color: var(--text)">
-        WHAT IF YOUR <span class="c-primary">AI AGENT</span><br/>
-        ALSO HANDLED <span class="c-accent">DISTRIBUTION</span>?
-      </h2>
+      <h2 style="margin-bottom: 2.5rem;">content at scale makes the difference</h2>
 
-      <div class="flex flex-col md:flex-row items-center gap-3 w-full max-w-5xl mb-12">
-        <div class="pixel-box pixel-box-active flex-1 text-center">
-          <p class="pixel text-xs c-primary mb-3">01</p>
-          <p class="pixel text-xs c-success mb-2">GENERATE</p>
-          <p class="mono text-xs c-muted">AI creates video,<br/>copy, assets</p>
+      <div style="display: flex; gap: 1.5rem; width: 100%; align-items: stretch;">
+
+        <!-- Cal AI -->
+        <div class="box" style="flex: 1; text-align: left; display: flex; flex-direction: column;">
+          <img src="logos/calai-app.png" alt="Cal AI" style="height: 36px; width: 36px; margin-bottom: 1rem; border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem;">
+            <p style="font-size: 1.2rem; font-weight: 700;">Cal AI</p>
+            <p class="dim" style="font-size: 0.6rem; letter-spacing: 0.1em;">MANUAL + CREATORS</p>
+          </div>
+
+          <div style="display: flex; gap: 1.5rem; margin-bottom: 1.25rem;">
+            <div>
+              <p class="dim" style="font-size: 0.6rem; letter-spacing: 0.1em; margin-bottom: 0.3rem;">MRR</p>
+              <p style="font-size: 1.5rem; font-weight: 700;">$1M</p>
+            </div>
+            <div>
+              <p class="dim" style="font-size: 0.6rem; letter-spacing: 0.1em; margin-bottom: 0.3rem;">TIME</p>
+              <p style="font-size: 1.5rem; font-weight: 700;">6 mo</p>
+            </div>
+            <div>
+              <p class="dim" style="font-size: 0.6rem; letter-spacing: 0.1em; margin-bottom: 0.3rem;">DOWNLOADS</p>
+              <p style="font-size: 1.5rem; font-weight: 700;">700K/mo</p>
+            </div>
+          </div>
+
+          <div style="border-top: 1px solid #333; padding-top: 1rem; flex: 1;">
+            <p class="mid" style="font-size: 0.8rem; margin-bottom: 0.5rem;">150 micro-influencers at $5 CPM</p>
+            <p class="mid" style="font-size: 0.8rem;">12 TikTok accounts in parallel</p>
+          </div>
         </div>
-        <div class="flow-arrow hidden md:block">></div>
-        <div class="pixel-box flex-1 text-center">
-          <p class="pixel text-xs c-primary mb-3">02</p>
-          <p class="mono pixel text-xs" style="color: var(--text); margin-bottom: 0.5rem;">POST</p>
-          <p class="mono text-xs c-muted">publishes to X,<br/>LinkedIn, YouTube</p>
+
+        <!-- Arrow -->
+        <div style="display: flex; align-items: center; color: #444; font-size: 1.5rem;">→</div>
+
+        <!-- Neurobro -->
+        <div class="box box-active" style="flex: 1; text-align: left; display: flex; flex-direction: column;">
+          <img src="logos/neurobro-black.png" alt="Neurobro" style="height: 36px; width: 36px; margin-bottom: 1rem; opacity: 0.8;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem;">
+            <p style="font-size: 1.2rem; font-weight: 700;">Neurobro</p>
+            <p class="dim" style="font-size: 0.6rem; letter-spacing: 0.1em;">OUR APPROACH</p>
+          </div>
+
+          <div style="display: flex; gap: 1.5rem; margin-bottom: 1.25rem;">
+            <div>
+              <p class="dim" style="font-size: 0.6rem; letter-spacing: 0.1em; margin-bottom: 0.3rem;">VIEWS</p>
+              <p style="font-size: 1.5rem; font-weight: 700;">760K</p>
+            </div>
+            <div>
+              <p class="dim" style="font-size: 0.6rem; letter-spacing: 0.1em; margin-bottom: 0.3rem;">TIME</p>
+              <p style="font-size: 1.5rem; font-weight: 700;">15 days</p>
+            </div>
+            <div>
+              <p class="dim" style="font-size: 0.6rem; letter-spacing: 0.1em; margin-bottom: 0.3rem;">SPEND</p>
+              <p style="font-size: 1.5rem; font-weight: 700;">$200</p>
+            </div>
+          </div>
+
+          <div style="border-top: 1px solid #333; padding-top: 1rem; flex: 1;">
+            <p class="mid" style="font-size: 0.8rem; margin-bottom: 0.5rem;">automated content creation pipeline</p>
+            <p class="mid" style="font-size: 0.8rem;">reproducible across all creators</p>
+          </div>
         </div>
-        <div class="flow-arrow hidden md:block">></div>
-        <div class="pixel-box flex-1 text-center">
-          <p class="pixel text-xs c-primary mb-3">03</p>
-          <p class="mono pixel text-xs" style="color: var(--text); margin-bottom: 0.5rem;">ANALYZE</p>
-          <p class="mono text-xs c-muted">tracks engagement<br/>& performance</p>
+
+        <!-- Arrow -->
+        <div style="display: flex; align-items: center; color: #444; font-size: 1.5rem;">→</div>
+
+        <!-- Larry / OpenClaw -->
+        <div class="box" style="flex: 1; text-align: left; display: flex; flex-direction: column;">
+          <img src="logos/openclaw.png" alt="OpenClaw" style="height: 36px; width: 36px; margin-bottom: 1rem; opacity: 0.8;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem;">
+            <p style="font-size: 1.2rem; font-weight: 700;">Larry</p>
+            <p class="dim" style="font-size: 0.6rem; letter-spacing: 0.1em;">FULLY AUTONOMOUS</p>
+          </div>
+
+          <div style="display: flex; gap: 1.5rem; margin-bottom: 1.25rem;">
+            <div>
+              <p class="dim" style="font-size: 0.6rem; letter-spacing: 0.1em; margin-bottom: 0.3rem;">VIEWS</p>
+              <p style="font-size: 1.5rem; font-weight: 700;">500K</p>
+            </div>
+            <div>
+              <p class="dim" style="font-size: 0.6rem; letter-spacing: 0.1em; margin-bottom: 0.3rem;">TIME</p>
+              <p style="font-size: 1.5rem; font-weight: 700;">5 days</p>
+            </div>
+            <div>
+              <p class="dim" style="font-size: 0.6rem; letter-spacing: 0.1em; margin-bottom: 0.3rem;">HUMAN</p>
+              <p style="font-size: 1.5rem; font-weight: 700;">zero</p>
+            </div>
+          </div>
+
+          <div style="border-top: 1px solid #333; padding-top: 1rem; flex: 1;">
+            <p class="mid" style="font-size: 0.8rem; margin-bottom: 0.5rem;">generates, posts, analyzes, iterates</p>
+            <p class="mid" style="font-size: 0.8rem;">no human in the loop at all</p>
+          </div>
         </div>
-        <div class="flow-arrow hidden md:block">></div>
-        <div class="pixel-box flex-1 text-center">
-          <p class="pixel text-xs c-primary mb-3">04</p>
-          <p class="mono pixel text-xs" style="color: var(--text); margin-bottom: 0.5rem;">ITERATE</p>
-          <p class="mono text-xs c-muted">learns what works,<br/>adjusts, repeats</p>
-        </div>
+
       </div>
 
-      <p class="mono text-xs c-dim">
-        > The same agent that builds can also distribute.
-      </p>
+      <!-- Bottom stats -->
+      <div style="display: flex; gap: 2rem; margin-top: 1.5rem; justify-content: center; align-items: center;">
+        <p class="dim" style="font-size: 0.7rem; letter-spacing: 0.1em;">STATS:</p>
+        <p class="mid" style="font-size: 0.8rem;">faceless channels: <strong>12% → 38%</strong> of new creators (2022–2025)</p>
+        <p class="mid" style="font-size: 0.8rem;">AI channels grow <strong>300% faster</strong> than manual</p>
+        <p class="mid" style="font-size: 0.8rem;"><strong>72% of Gen Z</strong> don't care about seeing a face</p>
+      </div>
+
     </div>
   </section>
 
-  <!-- ========== SLIDE 5: DEMO TRANSITION ========== -->
+  <!-- ========== SLIDE 4: DEMO TRANSITION ========== -->
   <section class="slide" data-slide="4">
-    <div class="text-center max-w-4xl">
-      <p class="label">// LIVE DEMO</p>
+    <div style="text-align:center; max-width:720px;">
+      <p class="tag">live demo</p>
 
-      <h2 class="pixel text-xl md:text-2xl glitch c-primary mb-10 leading-relaxed" data-text="LET'S SEE IT IN ACTION">
-        LET'S SEE IT IN ACTION
-      </h2>
-
-      <p class="mono text-sm c-muted mb-12">
-        An AI agent will generate a video about this meetup<br/>
-        and post it to X. <span class="c-accent">Right now.</span>
-      </p>
+      <canvas id="art-live" style="display: block; margin: 0 auto 3rem; image-rendering: pixelated;"></canvas>
 
       <div class="terminal">
         <div class="terminal-header">
-          <div class="terminal-dot" style="background:var(--red)"></div>
-          <div class="terminal-dot" style="background:var(--amber)"></div>
-          <div class="terminal-dot" style="background:var(--green)"></div>
-          <span class="mono text-xs c-dim ml-3">~/cursor-hh-presentation</span>
+          <div class="terminal-dot"></div>
+          <div class="terminal-dot"></div>
+          <div class="terminal-dot"></div>
+          <span class="dim" style="font-size:0.8rem; margin-left:0.75rem;">~/cursor-hh-presentation</span>
         </div>
-        <div class="mono text-sm leading-loose">
-          <p><span class="t-green">$</span> <span style="color: var(--text)">cursor</span> <span class="c-primary">run-pipeline</span></p>
-          <p class="c-dim mt-2" style="line-height: 2;">
-            <span class="c-primary">[1/3]</span> gemini:generate-content<br/>
-            <span class="c-primary">[2/3]</span> remotion:render-video<br/>
-            <span class="c-primary">[3/3]</span> x:post-to-x
+        <div style="font-size:1rem; line-height:2; text-align:left;">
+          <p><span class="dim">$</span> cursor <strong>run-pipeline</strong></p>
+          <p class="dim" style="margin-top:0.75rem;">
+            <span class="mid">[1/3]</span> gemini:generate-content<br/>
+            <span class="mid">[2/3]</span> remotion:render-video<br/>
+            <span class="mid">[3/3]</span> x:post-to-x
           </p>
-          <p class="t-green mt-3 cursor-blink">Awaiting launch...</p>
+          <p class="mid" style="margin-top:1rem;">awaiting launch...<span class="cursor-blink"></span></p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ========== SLIDE 6: TAKEAWAY ========== -->
+  <!-- ========== SLIDE 5: TAKEAWAY ========== -->
   <section class="slide" data-slide="5">
-    <div class="text-center max-w-4xl">
-      <p class="label">// TAKEAWAY</p>
+    <div style="text-align:center; max-width:700px;">
+      <p class="tag">takeaway</p>
 
-      <h2 class="pixel text-lg md:text-xl mb-3 leading-relaxed" style="color: var(--text)">
-        BUILD <span class="c-success">FAST</span>.
-      </h2>
-      <h2 class="pixel text-lg md:text-xl mb-14 leading-relaxed" style="color: var(--text)">
-        DISTRIBUTE <span class="c-primary">FASTER</span>.
-      </h2>
+      <h2 style="margin-bottom: 0.5rem;">build <strong>fast</strong></h2>
+      <h2 style="margin-bottom: 3.5rem;">distribute <strong>faster</strong></h2>
 
-      <div class="text-left max-w-lg mx-auto mb-16 space-y-5">
-        <p class="mono text-sm c-muted">
-          <span class="c-primary mr-3">></span>Vibe coding solved the build problem
+      <div style="text-align:left; margin-bottom: 3.5rem;">
+        <p style="font-size:1.1rem; margin-bottom:1rem;">
+          <span class="dim" style="margin-right:1rem;">&gt;</span>AI agents are easy to scale
         </p>
-        <p class="mono text-sm c-muted">
-          <span class="c-primary mr-3">></span>Distribution is the new bottleneck
+        <p style="font-size:1.1rem; margin-bottom:1rem;">
+          <span class="dim" style="margin-right:1rem;">&gt;</span>AI agents can automate e2e marketing on social media
         </p>
-        <p class="mono text-sm c-muted">
-          <span class="c-primary mr-3">></span>AI agents can handle both
-        </p>
-        <p class="mono text-sm c-muted">
-          <span class="c-primary mr-3">></span>Start distributing the day you ship
+        <p style="font-size:1.1rem;">
+          <span class="dim" style="margin-right:1rem;">&gt;</span>content-driven distribution is a growing market
         </p>
       </div>
 
-      <div class="inline-block pixel-box border-glow px-8 py-5">
-        <p class="pixel text-xs c-accent mb-3">GG WP</p>
-        <p class="sans text-base font-medium" style="color: var(--text)">Dzmitry Hramadkin</p>
-        <p class="mono text-sm c-primary mt-2">@gromdimon</p>
+    </div>
+  </section>
+
+  <!-- ========== SLIDE 6: QUESTIONS ========== -->
+  <section class="slide" data-slide="6">
+    <div style="text-align:center; max-width:800px;">
+      <h2 style="margin-bottom: 3.5rem;">questions?</h2>
+
+      <div style="display: flex; gap: 4rem; justify-content: center; align-items: flex-start; margin-bottom: 3rem;">
+        <div style="text-align: center;">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https://gromdimon.com&color=ffffff&bgcolor=000000" alt="QR gromdimon" style="width: 180px; height: 180px; margin-bottom: 1.25rem;">
+          <p style="font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem;">Dzmitry Hramyka</p>
+          <p class="mid" style="font-size: 0.85rem;">@gromdimon</p>
+          <p class="dim" style="font-size: 0.75rem; margin-top: 0.4rem;">Co-Founder Axioma AI &amp; Neurobro</p>
+        </div>
+        <div style="text-align: center;">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https://neurobro.ai&color=ffffff&bgcolor=000000" alt="QR Neurobro" style="width: 180px; height: 180px; margin-bottom: 1.25rem;">
+          <p style="font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem;">Neurobro</p>
+          <p class="mid" style="font-size: 0.85rem;">neurobro.ai</p>
+          <p class="dim" style="font-size: 0.75rem; margin-top: 0.4rem;">AI for Finance</p>
+        </div>
       </div>
 
-      <p class="mono text-xs c-dim mt-10">CURSOR MEETUP HAMBURG // APR 2026</p>
+      <p class="dim" style="font-size: 0.75rem;">cursor meetup hamburg // apr 2026</p>
     </div>
   </section>
 
@@ -443,11 +495,184 @@
     <div class="pdot" data-goto="3"></div>
     <div class="pdot" data-goto="4"></div>
     <div class="pdot" data-goto="5"></div>
+    <div class="pdot" data-goto="6"></div>
   </div>
 
-  <div class="kbd-hint">[ARROWS] or [SPACE]</div>
+  <div class="kbd-hint">[arrows] or [space]</div>
 
   <script>
+    // ===== PIXEL-PERFECT BLOCK ART RENDERER =====
+    function renderBlockArt(canvasId, text, cell) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const lines = text.split('\n');
+      const cols = Math.max(...lines.map(l => [...l].length));
+      const rows = lines.length;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = cols * cell * dpr;
+      canvas.height = rows * cell * dpr;
+      canvas.style.width = (cols * cell) + 'px';
+      canvas.style.height = (rows * cell) + 'px';
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, cols * cell, rows * cell);
+      const full = '#ffffff';
+      const edge = '#666666';
+      const t = Math.max(1, Math.round(cell * 0.12));
+      for (let r = 0; r < rows; r++) {
+        const chars = [...lines[r]];
+        for (let c = 0; c < chars.length; c++) {
+          const ch = chars[c];
+          const x = c * cell;
+          const y = r * cell;
+          if (ch === '█') {
+            ctx.fillStyle = full;
+            ctx.fillRect(x, y, cell, cell);
+          } else if (ch === '╗') {
+            ctx.fillStyle = edge;
+            ctx.fillRect(x, y, cell, t);
+            ctx.fillRect(x + cell - t, y, t, cell);
+          } else if (ch === '╔') {
+            ctx.fillStyle = edge;
+            ctx.fillRect(x, y, cell, t);
+            ctx.fillRect(x, y, t, cell);
+          } else if (ch === '╚') {
+            ctx.fillStyle = edge;
+            ctx.fillRect(x, y + cell - t, cell, t);
+            ctx.fillRect(x, y, t, cell);
+          } else if (ch === '╝') {
+            ctx.fillStyle = edge;
+            ctx.fillRect(x, y + cell - t, cell, t);
+            ctx.fillRect(x + cell - t, y, t, cell);
+          } else if (ch === '═') {
+            ctx.fillStyle = edge;
+            ctx.fillRect(x, y, cell, t);
+            ctx.fillRect(x, y + cell - t, cell, t);
+          } else if (ch === '║') {
+            ctx.fillStyle = edge;
+            ctx.fillRect(x, y, t, cell);
+            ctx.fillRect(x + cell - t, y, t, cell);
+          }
+        }
+      }
+    }
+
+    const VIBE_GAP = `██╗   ██╗██╗██████╗ ███████╗     ██████╗  █████╗ ██████╗\n██║   ██║██║██╔══██╗██╔════╝    ██╔════╝ ██╔══██╗██╔══██╗\n██║   ██║██║██████╔╝█████╗      ██║  ███╗███████║██████╔╝\n╚██╗ ██╔╝██║██╔══██╗██╔══╝      ██║   ██║██╔══██║██╔═══╝\n ╚████╔╝ ██║██████╔╝███████╗    ╚██████╔╝██║  ██║██║\n  ╚═══╝  ╚═╝╚═════╝ ╚══════╝     ╚═════╝ ╚═╝  ╚═╝╚═╝`;
+
+    const LIVE = `██╗     ██╗██╗   ██╗███████╗\n██║     ██║██║   ██║██╔════╝\n██║     ██║██║   ██║█████╗\n██║     ██║╚██╗ ██╔╝██╔══╝\n███████╗██║ ╚████╔╝ ███████╗\n╚══════╝╚═╝  ╚═══╝  ╚══════╝`;
+
+    renderBlockArt('art-vibe-gap', VIBE_GAP, 8);
+    renderBlockArt('art-live', LIVE, 8);
+
+    // ===== APPS CHART: Monthly new apps on Google Play 2023-2026 =====
+    function renderAppsChart() {
+      const canvas = document.getElementById('chart-apps');
+      if (!canvas) return;
+      const w = 900, h = 280;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      // Monthly new apps on Google Play (thousands)
+      // Sources: 42matters, Statista, various aggregators
+      const data = [
+        { label: "Q1'24", val: 42 },
+        { label: "Q2'24", val: 35 },
+        { label: "Q3'24", val: 29 },
+        { label: "Q4'24", val: 41 },
+        { label: "Q1'25", val: 38 },
+        { label: "Q2'25", val: 42 },
+        { label: "Q3'25", val: 44 },
+        { label: "Q4'25", val: 55 },
+        { label: "Q1'26", val: 67 },
+      ];
+
+      const pad = { top: 25, right: 20, bottom: 52, left: 50 };
+      const cw = w - pad.left - pad.right;
+      const ch = h - pad.top - pad.bottom;
+      const minVal = 25;
+      const maxVal = 70;
+      const range = maxVal - minVal;
+
+      // Y-axis grid + labels
+      ctx.strokeStyle = '#333';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#999';
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      for (let v = 25; v <= 70; v += 5) {
+        const y = pad.top + ch - ((v - minVal) / range) * ch;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+        if (v % 10 === 0 || v === 25) {
+          ctx.fillText(v + 'K', pad.left - 6, y + 4);
+        }
+      }
+
+      // Y-axis title
+      ctx.save();
+      ctx.fillStyle = '#999';
+      ctx.font = '9px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.translate(11, pad.top + ch / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('NEW APPS / MONTH', 0, 0);
+      ctx.restore();
+
+      // Bars + X labels
+      const barW = (cw / data.length) * 0.65;
+      const gap = cw / data.length;
+      data.forEach((d, i) => {
+        const cx = pad.left + gap * i + gap / 2;
+        const barH = ((d.val - minVal) / range) * ch;
+        const y = pad.top + ch - barH;
+
+        // Bar — highlight Q1'26
+        ctx.fillStyle = (i === data.length - 1) ? '#ffffff' : '#bbbbbb';
+        ctx.fillRect(cx - barW / 2, y, barW, barH);
+
+        // Value on top
+        ctx.fillStyle = (i === data.length - 1) ? '#fff' : '#aaa';
+        ctx.font = '9px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(d.val + 'K', cx, y - 5);
+
+        // X label
+        ctx.fillStyle = '#999';
+        ctx.font = '9px "JetBrains Mono", monospace';
+        ctx.save();
+        ctx.translate(cx, pad.top + ch + 10);
+        ctx.rotate(Math.PI / 4);
+        ctx.textAlign = 'left';
+        ctx.fillText(d.label, 0, 0);
+        ctx.restore();
+      });
+
+      // Annotation: "vibe coding era" bracket over last 4 bars
+      const startX = pad.left + gap * 9 + gap / 2;
+      const endX = pad.left + gap * 12 + gap / 2;
+      const annY = pad.top - 2;
+      ctx.strokeStyle = '#999';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(startX, annY + 8);
+      ctx.lineTo(startX, annY);
+      ctx.lineTo(endX, annY);
+      ctx.lineTo(endX, annY + 8);
+      ctx.stroke();
+      ctx.fillStyle = '#ccc';
+      ctx.font = '9px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('vibe coding era', (startX + endX) / 2, annY - 4);
+    }
+    renderAppsChart();
+
     const slides = document.querySelectorAll('.slide');
     const dots = document.querySelectorAll('.pdot');
     let current = 0;
